@@ -43,8 +43,11 @@ static Qutepart::Theme styleIdentifyingTheme()
 // A definition that fails to load is marked "unloaded" in the FILE line, and its lines are all Normal: CodeEditorWidget shows such a file as plain text
 static QByteArray highlightedRuns(const QString& fileName, const QString& text, const QString& syntaxName, const Qutepart::Theme& theme)
 {
-	// A .syntax file beside the input names the language, as in KDE's test; otherwise CodeEditorWidget's choice applies, without a MIME type
-	const auto lang = syntaxName.isEmpty() ? Qutepart::chooseLanguage({}, {}, fileName, text.left(100))
+	// A .syntax file beside the input names the language, as in KDE's test; otherwise CodeEditorWidget::setSourceText's choice
+	// applies, without a MIME type
+	const QString prefix = text.left(100);
+	const QString firstLine = prefix.left(prefix.indexOf(u'\n')).trimmed();
+	const auto lang = syntaxName.isEmpty() ? Qutepart::chooseLanguage({}, {}, fileName, firstLine)
 	                                       : Qutepart::chooseLanguage({}, syntaxName, {}, {});
 	QByteArray out = "FILE\t" + fileName.toUtf8() + '\t' + (lang.isValid() ? lang.id.toUtf8() : QByteArray{ "-" });
 	if (!lang.isValid())

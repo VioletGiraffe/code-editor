@@ -347,14 +347,17 @@ class RangeDetectRule : public AbstractRule {
 };
 
 class LineContinueRule : public AbstractRule {
-    using AbstractRule::AbstractRule;
-
   public:
+    // value: the character that continues the line, the last one on it
+    LineContinueRule(const AbstractRuleParams &params, QChar value);
+
     QString name() const override { return "LineContinue"; }
     void computeFirstChars(int depth) override;
 
   private:
     bool tryMatchImpl(const TextToMatch &textToMatch, MatchResult &result) const override;
+
+    QChar value;
 };
 
 class IncludeRulesRule : public AbstractRule {

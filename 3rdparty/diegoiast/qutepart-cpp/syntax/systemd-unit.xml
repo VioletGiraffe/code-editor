@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Created for systemd version 256. -->
+<!-- Created for systemd version 262. -->
 <!DOCTYPE language [
 <!ENTITY alp "A-Za-z">
 <!ENTITY aln "&alp;0-9">
@@ -23,16 +23,21 @@
 <!ENTITY tsp_unit "&tsp_year;|&tsp_month;|&tsp_week;|&tsp_day;|&tsp_hour;|&tsp_sec;|&tsp_msec;|&tsp_usec;|&tsp_min;">
 <!ENTITY tsp "\d+(?:\.\d+)?\h*(?=(&tsp_unit;)?)">
 ]>
-<language version="16" author="Andreas Gratzer" extensions="*.automount;*.device;*.mount;*.path;*.service;*.slice;*.socket;*.swap;*.target;*.timer" kateversion="5.0" license="MIT" mimetype="text/x-systemd-unit" name="systemd unit" section="Configuration">
+<language version="22" author="Andreas Gratzer" extensions="*.automount;*.device;*.mount;*.path;*.service;*.slice;*.socket;*.swap;*.target;*.timer" kateversion="5.0" license="MIT" mimetype="text/x-systemd-unit" name="systemd unit" section="Configuration">
   <highlighting>
     <list name="boolean">
-      <!-- 0, 1, t, f, y, n are also valid, but handled using AnyChar. -->
       <item>true</item>
       <item>yes</item>
       <item>on</item>
+      <item>t</item>
+      <item>y</item>
+      <item>1</item>
       <item>false</item>
       <item>no</item>
       <item>off</item>
+      <item>f</item>
+      <item>n</item>
+      <item>0</item>
     </list>
     <list name="action">
       <item>soft-reboot-force</item>
@@ -136,6 +141,183 @@
       <item>arc</item>
       <item>alpha</item>
     </list>
+    <list name="bpf delegate attachment">
+      <item>BPFXdpDevmap</item>
+      <item>BPFXdpCpumap</item>
+      <item>BPFXdp</item>
+      <item>BPFTraceUprobeSession</item>
+      <item>BPFTraceUprobeMulti</item>
+      <item>BPFTraceRawTp</item>
+      <item>BPFTraceKprobeSession</item>
+      <item>BPFTraceKprobeMulti</item>
+      <item>BPFTraceIter</item>
+      <item>BPFTraceFsessionMulti</item>
+      <item>BPFTraceFsession</item>
+      <item>BPFTraceFexitMulti</item>
+      <item>BPFTraceFexit</item>
+      <item>BPFTraceFentryMulti</item>
+      <item>BPFTraceFentry</item>
+      <item>BPFTcxIngress</item>
+      <item>BPFTcxEgress</item>
+      <item>BPFStructOps</item>
+      <item>BPFSkSkbVerdict</item>
+      <item>BPFSkSkbStreamVerdict</item>
+      <item>BPFSkSkbStreamParser</item>
+      <item>BPFSkReuseportSelectOrMigrate</item>
+      <item>BPFSkReuseportSelect</item>
+      <item>BPFSkMsgVerdict</item>
+      <item>BPFSkLookup</item>
+      <item>BPFPerfEvent</item>
+      <item>BPFNetkitPrimary</item>
+      <item>BPFNetkitPeer</item>
+      <item>BPFNetfilter</item>
+      <item>BPFModifyReturn</item>
+      <item>BPFLsmMac</item>
+      <item>BPFLsmCgroup</item>
+      <item>BPFLircMode2</item>
+      <item>BPFFlowDissector</item>
+      <item>BPFCgroupUnixSendmsg</item>
+      <item>BPFCgroupUnixRecvmsg</item>
+      <item>BPFCgroupUnixGetsockname</item>
+      <item>BPFCgroupUnixGetpeername</item>
+      <item>BPFCgroupUnixConnect</item>
+      <item>BPFCgroupUdp6Sendmsg</item>
+      <item>BPFCgroupUdp6Recvmsg</item>
+      <item>BPFCgroupUdp4Sendmsg</item>
+      <item>BPFCgroupUdp4Recvmsg</item>
+      <item>BPFCgroupSysctl</item>
+      <item>BPFCgroupSockOps</item>
+      <item>BPFCgroupSetsockopt</item>
+      <item>BPFCgroupInetSockRelease</item>
+      <item>BPFCgroupInetSockCreate</item>
+      <item>BPFCgroupInetIngress</item>
+      <item>BPFCgroupInetEgress</item>
+      <item>BPFCgroupInet6PostBind</item>
+      <item>BPFCgroupInet6Getsockname</item>
+      <item>BPFCgroupInet6Getpeername</item>
+      <item>BPFCgroupInet6Connect</item>
+      <item>BPFCgroupInet6Bind</item>
+      <item>BPFCgroupInet4PostBind</item>
+      <item>BPFCgroupInet4Getsockname</item>
+      <item>BPFCgroupInet4Getpeername</item>
+      <item>BPFCgroupInet4Connect</item>
+      <item>BPFCgroupInet4Bind</item>
+      <item>BPFCgroupGetsockopt</item>
+      <item>BPFCgroupDevice</item>
+    </list>
+    <list name="bpf delegate command">
+      <item>BPFTokenCreate</item>
+      <item>BPFTaskFdQuery</item>
+      <item>BPFRawTracepointOpen</item>
+      <item>BPFProgTestRun</item>
+      <item>BPFProgStreamReadByFd</item>
+      <item>BPFProgQuery</item>
+      <item>BPFProgLoad</item>
+      <item>BPFProgGetNextId</item>
+      <item>BPFProgGetFdById</item>
+      <item>BPFProgDetach</item>
+      <item>BPFProgBindMap</item>
+      <item>BPFProgAttach</item>
+      <item>BPFProgAssocStructOps</item>
+      <item>BPFObjPin</item>
+      <item>BPFObjGetInfoByFd</item>
+      <item>BPFObjGet</item>
+      <item>BPFMapUpdateElem</item>
+      <item>BPFMapUpdateBatch</item>
+      <item>BPFMapLookupElem</item>
+      <item>BPFMapLookupBatch</item>
+      <item>BPFMapLookupAndDeleteElem</item>
+      <item>BPFMapLookupAndDeleteBatch</item>
+      <item>BPFMapGetNextKey</item>
+      <item>BPFMapGetNextId</item>
+      <item>BPFMapGetFdById</item>
+      <item>BPFMapFreeze</item>
+      <item>BPFMapDeleteElem</item>
+      <item>BPFMapDeleteBatch</item>
+      <item>BPFMapCreate</item>
+      <item>BPFLinkUpdate</item>
+      <item>BPFLinkGetNextId</item>
+      <item>BPFLinkGetFdById</item>
+      <item>BPFLinkDetach</item>
+      <item>BPFLinkCreate</item>
+      <item>BPFIterCreate</item>
+      <item>BPFEnableStats</item>
+      <item>BPFBtfLoad</item>
+      <item>BPFBtfGetNextId</item>
+      <item>BPFBtfGetFdById</item>
+    </list>
+    <list name="bpf delegate map">
+      <item>BPFMapTypeXskmap</item>
+      <item>BPFMapTypeUserRingbuf</item>
+      <item>BPFMapTypeUnspec</item>
+      <item>BPFMapTypeTaskStorage</item>
+      <item>BPFMapTypeStructOps</item>
+      <item>BPFMapTypeStackTrace</item>
+      <item>BPFMapTypeStack</item>
+      <item>BPFMapTypeSockmap</item>
+      <item>BPFMapTypeSockhash</item>
+      <item>BPFMapTypeSkStorage</item>
+      <item>BPFMapTypeRingbuf</item>
+      <item>BPFMapTypeRhash</item>
+      <item>BPFMapTypeReuseportSockarray</item>
+      <item>BPFMapTypeQueue</item>
+      <item>BPFMapTypeProgArray</item>
+      <item>BPFMapTypePerfEventArray</item>
+      <item>BPFMapTypePercpuHash</item>
+      <item>BPFMapTypePercpuCgroupStorageDeprecated</item>
+      <item>BPFMapTypePercpuArray</item>
+      <item>BPFMapTypeLruPercpuHash</item>
+      <item>BPFMapTypeLruHash</item>
+      <item>BPFMapTypeLpmTrie</item>
+      <item>BPFMapTypeInsnArray</item>
+      <item>BPFMapTypeInodeStorage</item>
+      <item>BPFMapTypeHashOfMaps</item>
+      <item>BPFMapTypeHash</item>
+      <item>BPFMapTypeDevmapHash</item>
+      <item>BPFMapTypeDevmap</item>
+      <item>BPFMapTypeCpumap</item>
+      <item>BPFMapTypeCgrpStorage</item>
+      <item>BPFMapTypeCgroupStorageDeprecated</item>
+      <item>BPFMapTypeCgroupArray</item>
+      <item>BPFMapTypeBloomFilter</item>
+      <item>BPFMapTypeArrayOfMaps</item>
+      <item>BPFMapTypeArray</item>
+      <item>BPFMapTypeArena</item>
+    </list>
+    <list name="bpf delegate program">
+      <item>BPFProgTypeXdp</item>
+      <item>BPFProgTypeUnspec</item>
+      <item>BPFProgTypeTracing</item>
+      <item>BPFProgTypeTracepoint</item>
+      <item>BPFProgTypeStructOps</item>
+      <item>BPFProgTypeSocketFilter</item>
+      <item>BPFProgTypeSockOps</item>
+      <item>BPFProgTypeSkSkb</item>
+      <item>BPFProgTypeSkReuseport</item>
+      <item>BPFProgTypeSkMsg</item>
+      <item>BPFProgTypeSkLookup</item>
+      <item>BPFProgTypeSchedCls</item>
+      <item>BPFProgTypeSchedAct</item>
+      <item>BPFProgTypeRawTracepointWritable</item>
+      <item>BPFProgTypeRawTracepoint</item>
+      <item>BPFProgTypePerfEvent</item>
+      <item>BPFProgTypeNetfilter</item>
+      <item>BPFProgTypeLwtXmit</item>
+      <item>BPFProgTypeLwtSeg6local</item>
+      <item>BPFProgTypeLwtOut</item>
+      <item>BPFProgTypeLwtIn</item>
+      <item>BPFProgTypeLsm</item>
+      <item>BPFProgTypeLircMode2</item>
+      <item>BPFProgTypeKprobe</item>
+      <item>BPFProgTypeFlowDissector</item>
+      <item>BPFProgTypeExt</item>
+      <item>BPFProgTypeCgroupSysctl</item>
+      <item>BPFProgTypeCgroupSockopt</item>
+      <item>BPFProgTypeCgroupSockAddr</item>
+      <item>BPFProgTypeCgroupSock</item>
+      <item>BPFProgTypeCgroupSkb</item>
+      <item>BPFProgTypeCgroupDevice</item>
+    </list>
     <list name="bpf program type">
       <item>sysctl</item>
       <item>sock_ops</item>
@@ -218,13 +400,14 @@
       <item>pids</item>
       <item>memory</item>
       <item>io</item>
-      <item>devices</item>
       <item>cpuset</item>
-      <item>cpuacct</item>
       <item>cpu</item>
+      <item>bpf-socket-bind</item>
+      <item>bpf-restrict-network-interfaces</item>
+      <item>bpf-foreign</item>
       <item>bpf-firewall</item>
       <item>bpf-devices</item>
-      <item>blkio</item>
+      <item>bpf-bind-network-interface</item>
     </list>
     <list name="controller cg">
       <item>v2</item>
@@ -292,7 +475,13 @@
       <item>other</item>
       <item>idle</item>
       <item>fifo</item>
+      <item>ext</item>
       <item>batch</item>
+    </list>
+    <list name="cpuset partition type">
+      <item>root</item>
+      <item>member</item>
+      <item>isolated</item>
     </list>
     <list name="device policy">
       <item>strict</item>
@@ -469,6 +658,7 @@
       <item>NICE</item>
       <item>NETWORK</item>
       <item>NAMESPACE</item>
+      <item>MEMORY_THP</item>
       <item>MEMORY</item>
       <item>LOGS_DIRECTORY</item>
       <item>LIMITS</item>
@@ -508,6 +698,12 @@
       <item>kill</item>
       <item>abort</item>
     </list>
+    <list name="fd store preserve">
+      <item>yes</item>
+      <item>restart</item>
+      <item>on-success</item>
+      <item>no</item>
+    </list>
     <list name="fs set">
       <item>@temporary</item>
       <item>@privileged-api</item>
@@ -525,7 +721,6 @@
       <item>udf</item>
       <item>tracefs</item>
       <item>tmpfs</item>
-      <item>reiserfs</item>
       <item>proc</item>
       <item>overlay</item>
       <item>ocfs2</item>
@@ -579,6 +774,7 @@
     <list name="job mode">
       <item>replace-irreversibly</item>
       <item>replace</item>
+      <item>lenient</item>
       <item>isolate</item>
       <item>ignore-requirements</item>
       <item>ignore-dependencies</item>
@@ -643,9 +839,13 @@
     </list>
     <list name="memory pressure watch">
       <item>skip</item>
-      <item>on</item>
-      <item>off</item>
       <item>auto</item>
+    </list>
+    <list name="memory thp">
+      <item>system</item>
+      <item>madvise</item>
+      <item>inherit</item>
+      <item>disable</item>
     </list>
     <list name="mount flag">
       <item>slave</item>
@@ -655,6 +855,7 @@
     <list name="namespace type">
       <item>uts</item>
       <item>user</item>
+      <item>time</item>
       <item>pid</item>
       <item>net</item>
       <item>mnt</item>
@@ -681,6 +882,8 @@
       <item>all</item>
     </list>
     <list name="numa policy">
+      <item>weighted-interleave</item>
+      <item>preferred-many</item>
       <item>preferred</item>
       <item>local</item>
       <item>interleave</item>
@@ -721,9 +924,28 @@
       <item>arm-be</item>
       <item>arm</item>
     </list>
+    <list name="pressure watch">
+      <item>yes</item>
+      <item>skip</item>
+      <item>no</item>
+      <item>auto</item>
+    </list>
+    <list name="private tmp">
+      <item>disconnected</item>
+    </list>
+    <list name="private users">
+      <item>self</item>
+      <item>managed</item>
+      <item>identity</item>
+      <item>full</item>
+    </list>
     <list name="proc subset">
       <item>pid</item>
       <item>all</item>
+    </list>
+    <list name="protect control groups">
+      <item>strict</item>
+      <item>private</item>
     </list>
     <list name="protect home">
       <item>tmpfs</item>
@@ -732,6 +954,10 @@
     <list name="protect system">
       <item>strict</item>
       <item>full</item>
+    </list>
+    <list name="refresh on reload">
+      <item>extensions</item>
+      <item>credentials</item>
     </list>
     <list name="restart">
       <item>on-watchdog</item>
@@ -745,6 +971,7 @@
     <list name="restart mode">
       <item>normal</item>
       <item>direct</item>
+      <item>debug</item>
     </list>
     <list name="runtime directory preserve">
       <item>restart</item>
@@ -754,8 +981,14 @@
       <item>noroot</item>
       <item>no-setuid-fixup-locked</item>
       <item>no-setuid-fixup</item>
+      <item>no-cap-ambient-raise-locked</item>
+      <item>no-cap-ambient-raise</item>
       <item>keep-caps-locked</item>
       <item>keep-caps</item>
+      <item>exec-restrict-file-locked</item>
+      <item>exec-restrict-file</item>
+      <item>exec-deny-interactive-locked</item>
+      <item>exec-deny-interactive</item>
     </list>
     <list name="security">
       <item>uefi-secureboot</item>
@@ -764,6 +997,7 @@
       <item>smack</item>
       <item>selinux</item>
       <item>measured-uki</item>
+      <item>measured-os</item>
       <item>ima</item>
       <item>cvm</item>
       <item>audit</item>
@@ -822,6 +1056,7 @@
     <list name="socket protocol">
       <item>udplite</item>
       <item>sctp</item>
+      <item>mptcp</item>
     </list>
     <list name="standard input">
       <item>tty-force</item>
@@ -970,6 +1205,7 @@
       <item>RootImage</item>
       <item>RootImageOptions</item>
       <item>RootImagePolicy</item>
+      <item>RootMStack</item>
       <item>RootVerity</item>
       <item>RuntimeDirectory</item>
       <item>SetCredential</item>
@@ -981,18 +1217,35 @@
       <item>TTYPath</item>
       <item>TemporaryFileSystem</item>
       <item>UnsetEnvironment</item>
+      <item>UserNamespacePath</item>
       <item>UtmpIdentifier</item>
+    </list>
+    <list name="options mount">
+      <!-- Only options of type "text". Others are handled separately. -->
+      <item>Options</item>
+      <item>What</item>
+      <item>Where</item>
+    </list>
+    <list name="options path">
+      <!-- Only options of type "text". Others are handled separately. -->
+      <item>DirectoryNotEmpty</item>
+      <item>PathChanged</item>
+      <item>PathExists</item>
+      <item>PathModified</item>
     </list>
     <list name="options resource-control">
       <!-- Only options of type "text". Others are handled separately. -->
+      <item>BindNetworkInterface</item>
       <item>DelegateSubgroup</item>
       <item>DeviceAllow</item>
       <item>IPEgressFilterPath</item>
       <item>IPIngressFilterPath</item>
+      <item>OOMRules</item>
     </list>
     <list name="options service">
       <!-- Only options of type "text". Others are handled separately. -->
       <item>BusName</item>
+      <item>LUOSession</item>
       <item>PIDFile</item>
       <item>USBFunctionDescriptors</item>
       <item>USBFunctionStrings</item>
@@ -1014,6 +1267,9 @@
       <item>SmackLabelIPOut</item>
       <item>Symlinks</item>
       <item>TCPCongestion</item>
+      <item>XAttrAccept</item>
+      <item>XAttrEntryPoint</item>
+      <item>XAttrListen</item>
     </list>
     <list name="options swap">
       <!-- Only options of type "text". Others are handled separately. -->
@@ -1023,7 +1279,10 @@
     <list name="options unit">
       <!-- Only options of type "text". Others are handled separately. -->
       <item>AssertCredential</item>
+      <item>AssertKernelModuleLoaded</item>
+      <item>AssertVersion</item>
       <item>ConditionCredential</item>
+      <item>ConditionKernelModuleLoaded</item>
       <item>Description</item>
       <item>Documentation</item>
       <item>JobTimeoutRebootArgument</item>
@@ -1181,11 +1440,26 @@
       </context>
       <context name="boolean" attribute="Normal" lineEndContext="#pop">
         <keyword String="boolean" attribute="Constant" context="#pop"/>
-        <AnyChar String="01tfyn" attribute="Constant" context="#pop"/>
       </context>
       <context name="boolean virtualization" attribute="Normal" lineEndContext="#pop">
         <IncludeRules context="boolean"/>
         <IncludeRules context="virtualization"/>
+      </context>
+      <context name="bpf delegate attachments" attribute="Normal" lineEndContext="#pop">
+        <keyword String="bpf delegate attachment" attribute="Constant"/>
+        <IncludeRules context="list"/>
+      </context>
+      <context name="bpf delegate commands" attribute="Normal" lineEndContext="#pop">
+        <keyword String="bpf delegate command" attribute="Constant"/>
+        <IncludeRules context="list"/>
+      </context>
+      <context name="bpf delegate maps" attribute="Normal" lineEndContext="#pop">
+        <keyword String="bpf delegate map" attribute="Constant"/>
+        <IncludeRules context="list"/>
+      </context>
+      <context name="bpf delegate programs" attribute="Normal" lineEndContext="#pop">
+        <keyword String="bpf delegate program" attribute="Constant"/>
+        <IncludeRules context="list"/>
       </context>
       <context name="bpf program" attribute="Normal" lineEndContext="#pop">
         <keyword String="bpf program type" attribute="Constant"/>
@@ -1226,11 +1500,19 @@
         <IncludeRules context="infinity"/>
       </context>
       <context name="cardinal %KMGT infinity" attribute="Normal" lineEndContext="#pop">
-        <RegExpr String="\b[1-9]\d*\h*(?=([KMGT%])?)" attribute="Number" context="#pop!measurement unit"/>
+        <IncludeRules context="cardinal %KMGT"/>
         <IncludeRules context="infinity"/>
       </context>
+      <context name="cardinal %KMGT off" attribute="Normal" lineEndContext="#pop">
+        <IncludeRules context="cardinal %KMGT"/>
+        <WordDetect String="off" attribute="Constant" context="#pop"/>
+      </context>
+      <context name="cardinal %KMGT" attribute="Normal" lineEndContext="#pop">
+        <RegExpr String="\b[1-9]\d*\h*(?=(%|(?:[KMGT]i?))?)" attribute="Number" context="#pop!measurement unit"/>
+        <LineContinue attribute="Continuation"/>
+      </context>
       <context name="cardinal KMGT" attribute="Normal" lineEndContext="#pop">
-        <RegExpr String="\b[1-9]\d*\h*(?=([KMGT])?)" attribute="Number" context="#pop!measurement unit"/>
+        <RegExpr String="\b[1-9]\d*\h*(?=([KMGT]i?)?)" attribute="Number" context="#pop!measurement unit"/>
         <LineContinue attribute="Continuation"/>
       </context>
       <context name="cardinal KMGT infinity" attribute="Normal" lineEndContext="#pop">
@@ -1272,6 +1554,13 @@
         <WordDetect String="idle" attribute="Constant" context="#pop"/>
         <IncludeRules context="weight"/>
       </context>
+      <context name="cpuset partition type" attribute="Normal" lineEndContext="#pop">
+        <keyword String="cpuset partition type" attribute="Constant" context="#pop"/>
+      </context>
+      <context name="defer trigger" attribute="Normal" lineEndContext="#pop">
+        <WordDetect String="patient" attribute="Constant" context="#pop"/>
+        <IncludeRules context="boolean"/>
+      </context>
       <context name="delegate" attribute="Normal" lineEndContext="#pop">
         <IncludeRules context="boolean"/>
         <IncludeRules context="controller list"/>
@@ -1293,15 +1582,14 @@
       <context name="exec command" attribute="Normal" lineEndContext="#pop">
         <DetectChar char="," context="#pop!exec prefix"/>
         <!-- Escapes (not exactly the same as detected by HlCStringChar). -->
-        <RegExpr String="\\(?:[&quot;'\abfnrstv]|[0-7]{3}|u[&hex;]{4}|U[&hex;]{8}|x[&hex;]{2})" attribute="Escape"/>
+        <RegExpr String="\\(?:[&quot;'\\abfnrstv]|[0-7]{3}|u[&hex;]{4}|U[&hex;]{8}|x[&hex;]{2})" attribute="Escape"/>
         <!-- Environment variable as a separate word. | Environment variable within word. -->
         <RegExpr String="(?&lt;=\h)\$\w+(?=\h|,|\\|$)|\${\w+}" attribute="Environment Variable"/>
         <IncludeRules context="text"/>
       </context>
       <context name="exec prefix" attribute="Normal" lineEndContext="#pop" fallthrough="true" fallthroughContext="#pop!exec command">
         <DetectSpaces/>
-        <!-- Prefix characters excluding invalid repetitions. -->
-        <RegExpr String="(?:(@|-|:)(?![@\-:+!]*\1)){0,3}(?:\+|!!?)?(?:(@|-|:)(?![@\-:]\2)){0,3}(?=\H)" attribute="Prefix" context="#pop!exec command"/>
+        <RegExpr String="[@|:\-+!]*(?=\H)" attribute="Prefix" context="#pop!exec command"/>
       </context>
       <context name="exit status" attribute="Normal" lineEndContext="#pop">
         <keyword String="exit status" attribute="Constant"/>
@@ -1324,12 +1612,28 @@
       <context name="failure mode" attribute="Normal" lineEndContext="#pop">
         <keyword String="failure mode" attribute="Constant" context="#pop"/>
       </context>
+      <context name="fd store preserve" attribute="Normal" lineEndContext="#pop">
+        <keyword String="fd store preserve" attribute="Constant" context="#pop"/>
+      </context>
       <context name="file mode" attribute="Normal" lineEndContext="#pop">
         <RegExpr String="[0-7]{3,4}" attribute="File Mode" context="#pop"/>
       </context>
       <context name="firmware" attribute="Normal" lineEndContext="#pop">
         <WordDetect String="uefi" attribute="Constant" context="#pop"/>
         <RegExpr String="device-tree(?:-compatible(?=\(.+\)))?|smbios-field(?=\(.+\))" attribute="Constant" context="#pop"/>
+      </context>
+      <context name="fraction" attribute="Normal" fallthrough="true" fallthroughContext="fraction tag" lineEndContext="#pop">
+        <DetectSpaces/>
+        <DetectChar char="="/>
+        <DetectChar char="!" attribute="Prefix" context="#pop!fraction tag"/>
+      </context>
+      <context name="fraction tag" attribute="Normal" fallthrough="true" fallthroughContext="fraction percent" lineEndContext="#pop">
+        <!-- arbitrary string not containing whitespace -->
+        <RegExpr String="\h*[^\h]+\h+" attribute="Tag" context="#pop!fraction percent"/>
+      </context>
+      <context name="fraction percent" attribute="Normal" lineEndContext="#pop">
+        <!-- 0..100 percent with 0..2 decimal places -->
+        <RegExpr String="\h*(?:100|[1-9]?\d(?:\.(?:\d\d?)?)?)\h*(?=%)" attribute="Number" context="#pop!percent S"/>
       </context>
       <context name="fs type" attribute="Normal" lineEndContext="#pop">
         <keyword String="fs type" attribute="Constant" context="#pop"/>
@@ -1422,6 +1726,10 @@
       </context>
       <context name="memory pressure watch" attribute="Normal" lineEndContext="#pop">
         <keyword String="memory pressure watch" attribute="Constant" context="#pop"/>
+        <IncludeRules context="boolean"/>
+      </context>
+      <context name="memory thp" attribute="Normal" lineEndContext="#pop">
+        <keyword String="memory thp" attribute="Constant" context="#pop"/>
       </context>
       <context name="mount flag" attribute="Normal" lineEndContext="#pop">
         <keyword String="mount flag" attribute="Constant" context="#pop"/>
@@ -1484,16 +1792,45 @@
       <context name="personality" attribute="Normal" lineEndContext="#pop">
         <keyword String="personality" attribute="Constant" context="#pop"/>
       </context>
+      <context name="pressure watch" attribute="Normal" lineEndContext="#pop">
+        <keyword String="pressure watch" attribute="Constant" context="#pop"/>
+        <IncludeRules context="boolean"/>
+      </context>
+      <context name="private tmp" attribute="Normal" lineEndContext="#pop">
+        <keyword String="private tmp" attribute="Constant" context="#pop"/>
+        <IncludeRules context="boolean"/>
+      </context>
+      <context name="private users" attribute="Normal" lineEndContext="#pop">
+        <keyword String="private users" attribute="Constant" context="#pop"/>
+        <IncludeRules context="boolean"/>
+      </context>
       <context name="proc subset" attribute="Normal" lineEndContext="#pop">
         <keyword String="proc subset" attribute="Constant" context="#pop"/>
+      </context>
+      <context name="protect control groups" attribute="Normal" lineEndContext="#pop">
+        <keyword String="protect control groups" attribute="Constant" context="#pop"/>
+        <IncludeRules context="boolean"/>
       </context>
       <context name="protect home" attribute="Normal" lineEndContext="#pop">
         <keyword String="protect home" attribute="Constant" context="#pop"/>
         <IncludeRules context="boolean"/>
       </context>
+      <context name="protect hostname" attribute="Normal" lineEndContext="#pop">
+        <WordDetect String="private" attribute="Constant" context="#pop"/>
+        <IncludeRules context="boolean"/>
+      </context>
       <context name="protect system" attribute="Normal" lineEndContext="#pop">
         <keyword String="protect system" attribute="Constant" context="#pop"/>
         <IncludeRules context="boolean"/>
+      </context>
+      <context name="refresh on reload" attribute="Normal" lineEndContext="#pop">
+        <IncludeRules context="boolean"/>
+        <IncludeRules context="refresh on reload resource list"/>
+        <DetectChar char="~" attribute="Prefix" context="refresh on reload resource list"/>
+      </context>
+      <context name="refresh on reload resource list" attribute="Normal" lineEndContext="#pop">
+        <IncludeRules context="boolean"/>
+        <keyword String="refresh on reload" attribute="Constant"/>
       </context>
       <context name="restart" attribute="Normal" lineEndContext="#pop">
         <keyword String="restart" attribute="Constant" context="#pop"/>
@@ -1678,16 +2015,24 @@
         <keyword String="options exec" firstNonSpace="true" attribute="Option Name" context="text"/>
         <WordDetect String="AmbientCapabilities" firstNonSpace="true" attribute="Option Name" context="~ capability list"/>
         <WordDetect String="AppArmorProfile" firstNonSpace="true" attribute="Option Name" context="- text"/>
+        <WordDetect String="BPFDelegateAttachments" firstNonSpace="true" attribute="Option Name" context="bpf delegate attachments"/>
+        <WordDetect String="BPFDelegateCommands" firstNonSpace="true" attribute="Option Name" context="bpf delegate commands"/>
+        <WordDetect String="BPFDelegateMaps" firstNonSpace="true" attribute="Option Name" context="bpf delegate maps"/>
+        <WordDetect String="BPFDelegatePrograms" firstNonSpace="true" attribute="Option Name" context="bpf delegate programs"/>
+        <WordDetect String="BindLogSockets" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="BindPaths" firstNonSpace="true" attribute="Option Name" context="bind list"/>
         <WordDetect String="BindReadOnlyPaths" firstNonSpace="true" attribute="Option Name" context="bind list"/>
         <WordDetect String="CPUAffinity" firstNonSpace="true" attribute="Option Name" context="cpu affinity"/>
         <WordDetect String="CPUSchedulingPolicy" firstNonSpace="true" attribute="Option Name" context="cpu scheduling policy"/>
         <WordDetect String="CPUSchedulingPriority" firstNonSpace="true" attribute="Option Name" context="cpu scheduling priority"/>
         <WordDetect String="CPUSchedulingResetOnFork" firstNonSpace="true" attribute="Option Name" context="boolean"/>
+        <WordDetect String="CacheDirectoryAccounting" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="CacheDirectoryMode" firstNonSpace="true" attribute="Option Name" context="file mode"/>
+        <WordDetect String="CacheDirectoryQuota" firstNonSpace="true" attribute="Option Name" context="cardinal %KMGT off"/>
         <WordDetect String="CapabilityBoundingSet" firstNonSpace="true" attribute="Option Name" context="~ capability list"/>
         <WordDetect String="ConfigurationDirectoryMode" firstNonSpace="true" attribute="Option Name" context="file mode"/>
         <WordDetect String="CoredumpFilter" firstNonSpace="true" attribute="Option Name" context="memory mapping"/>
+        <WordDetect String="DelegateNamespaces" firstNonSpace="true" attribute="Option Name" context="~ namespace list"/>
         <WordDetect String="DynamicUser" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="Environment" firstNonSpace="true" attribute="Option Name" context="variable assignment"/>
         <WordDetect String="EnvironmentFile" firstNonSpace="true" attribute="Option Name" context="- text"/>
@@ -1719,9 +2064,12 @@
         <WordDetect String="LogLevelMax" firstNonSpace="true" attribute="Option Name" context="log level"/>
         <WordDetect String="LogRateLimitBurst" firstNonSpace="true" attribute="Option Name" context="cardinal"/>
         <WordDetect String="LogRateLimitIntervalSec" firstNonSpace="true" attribute="Option Name" context="time span"/>
+        <WordDetect String="LogsDirectoryAccounting" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="LogsDirectoryMode" firstNonSpace="true" attribute="Option Name" context="file mode"/>
+        <WordDetect String="LogsDirectoryQuota" firstNonSpace="true" attribute="Option Name" context="cardinal %KMGT off"/>
         <WordDetect String="MemoryDenyWriteExecute" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="MemoryKSM" firstNonSpace="true" attribute="Option Name" context="boolean"/>
+        <WordDetect String="MemoryTHP" firstNonSpace="true" attribute="Option Name" context="memory thp"/>
         <WordDetect String="MountAPIVFS" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="MountFlags" firstNonSpace="true" attribute="Option Name" context="mount flag"/>
         <WordDetect String="NUMAMask" firstNonSpace="true" attribute="Option Name" context="numa mask"/>
@@ -1731,17 +2079,19 @@
         <WordDetect String="NoNewPrivileges" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="OOMScoreAdjust" firstNonSpace="true" attribute="Option Name" context="oom score adjust"/>
         <WordDetect String="Personality" firstNonSpace="true" attribute="Option Name" context="personality"/>
+        <WordDetect String="PrivateBPF" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="PrivateDevices" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="PrivateIPC" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="PrivateMounts" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="PrivateNetwork" firstNonSpace="true" attribute="Option Name" context="boolean"/>
-        <WordDetect String="PrivateTmp" firstNonSpace="true" attribute="Option Name" context="boolean"/>
-        <WordDetect String="PrivateUsers" firstNonSpace="true" attribute="Option Name" context="boolean"/>
+        <WordDetect String="PrivatePIDs" firstNonSpace="true" attribute="Option Name" context="boolean"/>
+        <WordDetect String="PrivateTmp" firstNonSpace="true" attribute="Option Name" context="private tmp"/>
+        <WordDetect String="PrivateUsers" firstNonSpace="true" attribute="Option Name" context="private users"/>
         <WordDetect String="ProcSubset" firstNonSpace="true" attribute="Option Name" context="proc subset"/>
         <WordDetect String="ProtectClock" firstNonSpace="true" attribute="Option Name" context="boolean"/>
-        <WordDetect String="ProtectControlGroups" firstNonSpace="true" attribute="Option Name" context="boolean"/>
+        <WordDetect String="ProtectControlGroups" firstNonSpace="true" attribute="Option Name" context="protect control groups"/>
         <WordDetect String="ProtectHome" firstNonSpace="true" attribute="Option Name" context="protect home"/>
-        <WordDetect String="ProtectHostname" firstNonSpace="true" attribute="Option Name" context="boolean"/>
+        <WordDetect String="ProtectHostname" firstNonSpace="true" attribute="Option Name" context="protect hostname"/>
         <WordDetect String="ProtectKernelLogs" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="ProtectKernelModules" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="ProtectKernelTunables" firstNonSpace="true" attribute="Option Name" context="boolean"/>
@@ -1764,7 +2114,9 @@
         <WordDetect String="StandardError" firstNonSpace="true" attribute="Option Name" context="standard output"/>
         <WordDetect String="StandardInput" firstNonSpace="true" attribute="Option Name" context="standard input"/>
         <WordDetect String="StandardOutput" firstNonSpace="true" attribute="Option Name" context="standard output"/>
+        <WordDetect String="StateDirectoryAccounting" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="StateDirectoryMode" firstNonSpace="true" attribute="Option Name" context="file mode"/>
+        <WordDetect String="StateDirectoryQuota" firstNonSpace="true" attribute="Option Name" context="cardinal %KMGT off"/>
         <WordDetect String="SupplementaryGroups" firstNonSpace="true" attribute="Option Name" context="group list"/>
         <WordDetect String="SyslogFacility" firstNonSpace="true" attribute="Option Name" context="log facility"/>
         <WordDetect String="SyslogLevel" firstNonSpace="true" attribute="Option Name" context="log level"/>
@@ -1788,7 +2140,7 @@
       <context name="options install" attribute="Normal" lineEndContext="#stay">
         <WordDetect String="Alias" firstNonSpace="true" attribute="Option Name" context="unit list"/>
         <WordDetect String="Also" firstNonSpace="true" attribute="Option Name" context="unit list"/>
-        <WordDetect String="DefaultInstance" firstNonSpace="true" attribute="Option Name" context="text"/>
+        <WordDetect String="DefaultInstance" firstNonSpace="true" attribute="Option Name" context="unit instance"/>
         <WordDetect String="RequiredBy" firstNonSpace="true" attribute="Option Name" context="unit list"/>
         <WordDetect String="UpheldBy" firstNonSpace="true" attribute="Option Name" context="unit list"/>
         <WordDetect String="WantedBy" firstNonSpace="true" attribute="Option Name" context="unit list"/>
@@ -1803,25 +2155,20 @@
         <WordDetect String="WatchdogSignal" firstNonSpace="true" attribute="Option Name" context="signal"/>
       </context>
       <context name="options mount" attribute="Normal" lineEndContext="#stay">
+        <keyword String="options mount" firstNonSpace="true" attribute="Option Name" context="text"/>
         <WordDetect String="DirectoryMode" firstNonSpace="true" attribute="Option Name" context="file mode"/>
         <WordDetect String="ForceUnmount" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="LazyUnmount" firstNonSpace="true" attribute="Option Name" context="boolean"/>
-        <WordDetect String="Options" firstNonSpace="true" attribute="Option Name" context="text"/>
         <WordDetect String="ReadWriteOnly" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="SloppyOptions" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="TimeoutSec" firstNonSpace="true" attribute="Option Name" context="time span"/>
         <WordDetect String="Type" firstNonSpace="true" attribute="Option Name" context="fs type"/>
-        <WordDetect String="What" firstNonSpace="true" attribute="Option Name" context="text"/>
-        <WordDetect String="Where" firstNonSpace="true" attribute="Option Name" context="text"/>
       </context>
       <context name="options path" attribute="Normal" lineEndContext="#stay">
+        <keyword String="options path" firstNonSpace="true" attribute="Option Name" context="text"/>
         <WordDetect String="DirectoryMode" firstNonSpace="true" attribute="Option Name" context="file mode"/>
-        <WordDetect String="DirectoryNotEmpty" firstNonSpace="true" attribute="Option Name" context="text"/>
         <WordDetect String="MakeDirectory" firstNonSpace="true" attribute="Option Name" context="boolean"/>
-        <WordDetect String="PathChanged" firstNonSpace="true" attribute="Option Name" context="text"/>
-        <WordDetect String="PathExists" firstNonSpace="true" attribute="Option Name" context="text"/>
         <WordDetect String="PathExistsGlob" firstNonSpace="true" attribute="Option Name" context="text glob"/>
-        <WordDetect String="PathModified" firstNonSpace="true" attribute="Option Name" context="text"/>
         <WordDetect String="TriggerLimitBurst" firstNonSpace="true" attribute="Option Name" context="cardinal"/>
         <WordDetect String="TriggerLimitIntervalSec" firstNonSpace="true" attribute="Option Name" context="time span"/>
         <WordDetect String="Unit" firstNonSpace="true" attribute="Option Name" context="unit"/>
@@ -1831,18 +2178,21 @@
         <WordDetect String="AllowedCPUs" firstNonSpace="true" attribute="Option Name" context="cpu index list"/>
         <WordDetect String="AllowedMemoryNodes" firstNonSpace="true" attribute="Option Name" context="cpu index list"/>
         <WordDetect String="BPFProgram" firstNonSpace="true" attribute="Option Name" context="bpf program"/>
-        <WordDetect String="CPUAccounting" firstNonSpace="true" attribute="Option Name" context="boolean"/>
+        <WordDetect String="CPUPressureThresholdSec" firstNonSpace="true" attribute="Option Name" context="time span"/>
+        <WordDetect String="CPUPressureWatch" firstNonSpace="true" attribute="Option Name" context="pressure watch"/>
         <WordDetect String="CPUQuota" firstNonSpace="true" attribute="Option Name" context="percent"/>
         <WordDetect String="CPUQuotaPeriodSec" firstNonSpace="true" attribute="Option Name" context="time span"/>
+        <WordDetect String="CPUSetPartition" firstNonSpace="true" attribute="Option Name" context="cpuset partition type"/>
         <WordDetect String="CPUWeight" firstNonSpace="true" attribute="Option Name" context="cpu weight"/>
         <WordDetect String="CoredumpReceive" firstNonSpace="true" attribute="Option Name" context="boolean"/>
-        <WordDetect String="DefaultStartupMemoryLow" firstNonSpace="true" attribute="Option Name" context="cardinal %KMGT infinity"/>
         <WordDetect String="Delegate" firstNonSpace="true" attribute="Option Name" context="delegate"/>
         <WordDetect String="DevicePolicy" firstNonSpace="true" attribute="Option Name" context="device policy"/>
         <WordDetect String="DisableControllers" firstNonSpace="true" attribute="Option Name" context="controller list"/>
         <WordDetect String="IOAccounting" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="IODeviceLatencyTargetSec" firstNonSpace="true" attribute="Option Name" context="device time span"/>
         <WordDetect String="IODeviceWeight" firstNonSpace="true" attribute="Option Name" context="weight"/>
+        <WordDetect String="IOPressureThresholdSec" firstNonSpace="true" attribute="Option Name" context="time span"/>
+        <WordDetect String="IOPressureWatch" firstNonSpace="true" attribute="Option Name" context="pressure watch"/>
         <WordDetect String="IOReadBandwidthMax" firstNonSpace="true" attribute="Option Name" context="device cardinal KMGT"/>
         <WordDetect String="IOReadIOPSMax" firstNonSpace="true" attribute="Option Name" context="device cardinal KMGT"/>
         <WordDetect String="IOWeight" firstNonSpace="true" attribute="Option Name" context="weight"/>
@@ -1852,6 +2202,7 @@
         <WordDetect String="IPAddressAllow" firstNonSpace="true" attribute="Option Name" context="ip address list"/>
         <WordDetect String="IPAddressDeny" firstNonSpace="true" attribute="Option Name" context="ip address list"/>
         <WordDetect String="ManagedOOMMemoryPressure" firstNonSpace="true" attribute="Option Name" context="oom behavior"/>
+        <WordDetect String="ManagedOOMMemoryPressureDurationSec" firstNonSpace="true" attribute="Option Name" context="time span"/>
         <WordDetect String="ManagedOOMMemoryPressureLimit" firstNonSpace="true" attribute="Option Name" context="percent"/>
         <WordDetect String="ManagedOOMPreference" firstNonSpace="true" attribute="Option Name" context="oom preference"/>
         <WordDetect String="ManagedOOMSwap" firstNonSpace="true" attribute="Option Name" context="oom behavior"/>
@@ -1882,10 +2233,16 @@
         <WordDetect String="TasksAccounting" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="TasksMax" firstNonSpace="true" attribute="Option Name" context="cardinal % infinity"/>
       </context>
+      <context name="options slice" attribute="Normal" lineEndContext="#stay">
+        <WordDetect String="ActivatingConcurrencyMax" firstNonSpace="true" attribute="Option Name" context="cardinal KMGT infinity"/>
+        <WordDetect String="ConcurrencyHardMax" firstNonSpace="true" attribute="Option Name" context="cardinal KMGT infinity"/>
+        <WordDetect String="ConcurrencySoftMax" firstNonSpace="true" attribute="Option Name" context="cardinal KMGT infinity"/>
+      </context>
       <context name="options service" attribute="Normal" lineEndContext="#stay">
         <keyword String="options service" firstNonSpace="true" attribute="Option Name" context="text"/>
         <WordDetect String="ExecCondition" firstNonSpace="true" attribute="Option Name" context="exec"/>
         <WordDetect String="ExecReload" firstNonSpace="true" attribute="Option Name" context="exec"/>
+        <WordDetect String="ExecReloadPost" firstNonSpace="true" attribute="Option Name" context="exec"/>
         <WordDetect String="ExecStart" firstNonSpace="true" attribute="Option Name" context="exec"/>
         <WordDetect String="ExecStartPost" firstNonSpace="true" attribute="Option Name" context="exec"/>
         <WordDetect String="ExecStartPre" firstNonSpace="true" attribute="Option Name" context="exec"/>
@@ -1893,12 +2250,13 @@
         <WordDetect String="ExecStopPost" firstNonSpace="true" attribute="Option Name" context="exec"/>
         <WordDetect String="ExitType" firstNonSpace="true" attribute="Option Name" context="exit type"/>
         <WordDetect String="FileDescriptorStoreMax" firstNonSpace="true" attribute="Option Name" context="cardinal"/>
-        <WordDetect String="FileDescriptorStorePreserve" firstNonSpace="true" attribute="Option Name" context="boolean"/>
+        <WordDetect String="FileDescriptorStorePreserve" firstNonSpace="true" attribute="Option Name" context="fd store preserve"/>
         <WordDetect String="GuessMainPID" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="NonBlocking" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="NotifyAccess" firstNonSpace="true" attribute="Option Name" context="notify access"/>
         <WordDetect String="OOMPolicy" firstNonSpace="true" attribute="Option Name" context="oom policy"/>
         <WordDetect String="OpenFile" firstNonSpace="true" attribute="Option Name" context="open file"/>
+        <WordDetect String="RefreshOnReload" firstNonSpace="true" attribute="Option Name" context="refresh on reload"/>
         <WordDetect String="ReloadSignal" firstNonSpace="true" attribute="Option Name" context="signal"/>
         <WordDetect String="RemainAfterExit" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="Restart" firstNonSpace="true" attribute="Option Name" context="restart"/>
@@ -1906,6 +2264,7 @@
         <WordDetect String="RestartMaxDelaySec" firstNonSpace="true" attribute="Option Name" context="time span"/>
         <WordDetect String="RestartMode" firstNonSpace="true" attribute="Option Name" context="restart mode"/>
         <WordDetect String="RestartPreventExitStatus" firstNonSpace="true" attribute="Option Name" context="exit status signal"/>
+        <WordDetect String="RestartRandomizedDelaySec" firstNonSpace="true" attribute="Option Name" context="time span"/>
         <WordDetect String="RestartSec" firstNonSpace="true" attribute="Option Name" context="time span"/>
         <WordDetect String="RestartSteps" firstNonSpace="true" attribute="Option Name" context="cardinal"/>
         <WordDetect String="RootDirectoryStartOnly" firstNonSpace="true" attribute="Option Name" context="boolean"/>
@@ -1925,10 +2284,13 @@
       <context name="options socket" attribute="Normal" lineEndContext="#stay">
         <keyword String="options socket" firstNonSpace="true" attribute="Option Name" context="text"/>
         <WordDetect String="Accept" firstNonSpace="true" attribute="Option Name" context="boolean"/>
+        <WordDetect String="AcceptFileDescriptors" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="Backlog" firstNonSpace="true" attribute="Option Name" context="cardinal"/>
         <WordDetect String="BindIPv6Only" firstNonSpace="true" attribute="Option Name" context="ip bind"/>
         <WordDetect String="Broadcast" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="DeferAcceptSec" firstNonSpace="true" attribute="Option Name" context="time span"/>
+        <WordDetect String="DeferTrigger" firstNonSpace="true" attribute="Option Name" context="defer trigger"/>
+        <WordDetect String="DeferTriggerMaxSec" firstNonSpace="true" attribute="Option Name" context="timeout"/>
         <WordDetect String="DirectoryMode" firstNonSpace="true" attribute="Option Name" context="file mode"/>
         <WordDetect String="ExecStartPost" firstNonSpace="true" attribute="Option Name" context="exec"/>
         <WordDetect String="ExecStartPre" firstNonSpace="true" attribute="Option Name" context="exec"/>
@@ -1946,10 +2308,11 @@
         <WordDetect String="MaxConnections" firstNonSpace="true" attribute="Option Name" context="cardinal"/>
         <WordDetect String="MaxConnectionsPerSource" firstNonSpace="true" attribute="Option Name" context="cardinal"/>
         <WordDetect String="MessageQueueMaxMessages" firstNonSpace="true" attribute="Option Name" context="cardinal"/>
-        <WordDetect String="MessageQueueMessageSize" firstNonSpace="true" attribute="Option Name" context="cardinal"/>
+        <WordDetect String="MessageQueueMessageSize" firstNonSpace="true" attribute="Option Name" context="cardinal KMGT"/>
         <WordDetect String="NoDelay" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="PassCredentials" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="PassFileDescriptorsToExec" firstNonSpace="true" attribute="Option Name" context="boolean"/>
+        <WordDetect String="PassPIDFD" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="PassPacketInfo" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="PassSecurity" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="PipeSize" firstNonSpace="true" attribute="Option Name" context="cardinal KMGT"/>
@@ -1980,6 +2343,7 @@
       </context>
       <context name="options timer" attribute="Normal" lineEndContext="#stay">
         <WordDetect String="AccuracySec" firstNonSpace="true" attribute="Option Name" context="time span"/>
+        <WordDetect String="DeferReactivation" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="FixedRandomDelay" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="OnActiveSec" firstNonSpace="true" attribute="Option Name" context="time span"/>
         <WordDetect String="OnBootSec" firstNonSpace="true" attribute="Option Name" context="time span"/>
@@ -1991,6 +2355,7 @@
         <WordDetect String="OnUnitInactiveSec" firstNonSpace="true" attribute="Option Name" context="time span"/>
         <WordDetect String="Persistent" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="RandomizedDelaySec" firstNonSpace="true" attribute="Option Name" context="time span"/>
+        <WordDetect String="RandomizedOffsetSec" firstNonSpace="true" attribute="Option Name" context="time span"/>
         <WordDetect String="RemainAfterElapse" firstNonSpace="true" attribute="Option Name" context="boolean"/>
         <WordDetect String="Unit" firstNonSpace="true" attribute="Option Name" context="unit"/>
         <WordDetect String="WakeSystem" firstNonSpace="true" attribute="Option Name" context="boolean"/>
@@ -2011,11 +2376,13 @@
         <WordDetect String="AssertFileIsExecutable" firstNonSpace="true" attribute="Option Name" context="AC text"/>
         <WordDetect String="AssertFileNotEmpty" firstNonSpace="true" attribute="Option Name" context="AC text"/>
         <WordDetect String="AssertFirstBoot" firstNonSpace="true" attribute="Option Name" context="AC boolean"/>
+        <WordDetect String="AssertFraction" firstNonSpace="true" attribute="Option Name" context="fraction"/>
         <WordDetect String="AssertGroup" firstNonSpace="true" attribute="Option Name" context="AC group"/>
         <WordDetect String="AssertHost" firstNonSpace="true" attribute="Option Name" context="AC text *"/>
         <WordDetect String="AssertIOPressure" firstNonSpace="true" attribute="Option Name" context="AC threshold"/>
         <WordDetect String="AssertKernelCommandLine" firstNonSpace="true" attribute="Option Name" context="AC text"/>
         <WordDetect String="AssertKernelVersion" firstNonSpace="true" attribute="Option Name" context="AC text *"/>
+        <WordDetect String="AssertMachineTag" firstNonSpace="true" attribute="Option Name" context="text glob"/>
         <WordDetect String="AssertMemory" firstNonSpace="true" attribute="Option Name" context="AC cardinal"/>
         <WordDetect String="AssertMemoryPressure" firstNonSpace="true" attribute="Option Name" context="AC threshold"/>
         <WordDetect String="AssertNeedsUpdate" firstNonSpace="true" attribute="Option Name" context="AC text"/>
@@ -2026,6 +2393,7 @@
         <WordDetect String="AssertPathIsEncrypted" firstNonSpace="true" attribute="Option Name" context="AC text"/>
         <WordDetect String="AssertPathIsMountPoint" firstNonSpace="true" attribute="Option Name" context="AC text"/>
         <WordDetect String="AssertPathIsReadWrite" firstNonSpace="true" attribute="Option Name" context="AC text"/>
+        <WordDetect String="AssertPathIsSocket" firstNonSpace="true" attribute="Option Name" context="AC text"/>
         <WordDetect String="AssertPathIsSymbolicLink" firstNonSpace="true" attribute="Option Name" context="AC text"/>
         <WordDetect String="AssertSecurity" firstNonSpace="true" attribute="Option Name" context="AC security"/>
         <WordDetect String="AssertUser" firstNonSpace="true" attribute="Option Name" context="AC user"/>
@@ -2046,11 +2414,13 @@
         <WordDetect String="ConditionFileNotEmpty" firstNonSpace="true" attribute="Option Name" context="AC text"/>
         <WordDetect String="ConditionFirmware" firstNonSpace="true" attribute="Option Name" context="AC firmware"/>
         <WordDetect String="ConditionFirstBoot" firstNonSpace="true" attribute="Option Name" context="AC boolean"/>
+        <WordDetect String="ConditionFraction" firstNonSpace="true" attribute="Option Name" context="fraction"/>
         <WordDetect String="ConditionGroup" firstNonSpace="true" attribute="Option Name" context="AC group"/>
         <WordDetect String="ConditionHost" firstNonSpace="true" attribute="Option Name" context="AC text *"/>
         <WordDetect String="ConditionIOPressure" firstNonSpace="true" attribute="Option Name" context="AC threshold"/>
         <WordDetect String="ConditionKernelCommandLine" firstNonSpace="true" attribute="Option Name" context="AC text"/>
         <WordDetect String="ConditionKernelVersion" firstNonSpace="true" attribute="Option Name" context="AC text *"/>
+        <WordDetect String="ConditionMachineTag" firstNonSpace="true" attribute="Option Name" context="text glob"/>
         <WordDetect String="ConditionMemory" firstNonSpace="true" attribute="Option Name" context="AC cardinal KMGT"/>
         <WordDetect String="ConditionMemoryPressure" firstNonSpace="true" attribute="Option Name" context="AC threshold"/>
         <WordDetect String="ConditionNeedsUpdate" firstNonSpace="true" attribute="Option Name" context="AC text"/>
@@ -2061,9 +2431,11 @@
         <WordDetect String="ConditionPathIsEncrypted" firstNonSpace="true" attribute="Option Name" context="AC text"/>
         <WordDetect String="ConditionPathIsMountPoint" firstNonSpace="true" attribute="Option Name" context="AC text"/>
         <WordDetect String="ConditionPathIsReadWrite" firstNonSpace="true" attribute="Option Name" context="AC text"/>
+        <WordDetect String="ConditionPathIsSocket" firstNonSpace="true" attribute="Option Name" context="AC text"/>
         <WordDetect String="ConditionPathIsSymbolicLink" firstNonSpace="true" attribute="Option Name" context="AC text"/>
         <WordDetect String="ConditionSecurity" firstNonSpace="true" attribute="Option Name" context="AC security"/>
         <WordDetect String="ConditionUser" firstNonSpace="true" attribute="Option Name" context="AC user"/>
+        <WordDetect String="ConditionVersion" firstNonSpace="true" attribute="Option Name" context="AC text *"/>
         <WordDetect String="ConditionVirtualization" firstNonSpace="true" attribute="Option Name" context="AC virtualization"/>
         <WordDetect String="Conflicts" firstNonSpace="true" attribute="Option Name" context="unit list"/>
         <WordDetect String="DefaultDependencies" firstNonSpace="true" attribute="Option Name" context="boolean"/>
@@ -2120,6 +2492,7 @@
       <context name="section slice" attribute="Normal" lineEndContext="#stay">
         <IncludeRules context="section"/>
         <IncludeRules context="options resource-control"/>
+        <IncludeRules context="options slice"/>
       </context>
       <context name="section service" attribute="Normal" lineEndContext="#stay">
         <IncludeRules context="section"/>
@@ -2174,6 +2547,7 @@
       <itemData name="Section Header" defStyleNum="dsKeyword" spellChecking="false"/>
       <itemData name="Separator" defStyleNum="dsSpecialString" spellChecking="false"/>
       <itemData name="Specifier" defStyleNum="dsSpecialChar" spellChecking="false"/>
+      <itemData name="Tag" defStyleNum="dsAttribute" spellChecking="false"/>
       <itemData name="Threshold Time Span" defStyleNum="dsConstant" italic="true" spellChecking="false"/>
       <itemData name="Unit Extension" defStyleNum="dsPreprocessor" italic="true" spellChecking="false"/>
       <itemData name="Unit Instance" defStyleNum="dsPreprocessor" bold="true" spellChecking="false"/>

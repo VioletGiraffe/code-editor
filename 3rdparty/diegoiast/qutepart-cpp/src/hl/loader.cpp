@@ -376,7 +376,9 @@ AbstractRule *loadRule(QXmlStreamReader &xmlReader, QString &error) {
     } else if (name == QLatin1String("RangeDetect")) {
         result = loadRangeDetectRule(attrs, params, error);
     } else if (name == QLatin1String("LineContinue")) {
-        result = new LineContinueRule(params);
+        // As in KDE: the first character of "char", taken as written; a backslash without it
+        const QString character = getAttribute(attrs, "char");
+        result = new LineContinueRule(params, character.isEmpty() ? QChar('\\') : character.at(0));
     } else if (name == QLatin1String("IncludeRules")) {
         result = loadIncludeRulesRule(attrs, params, error);
     } else if (name == QLatin1String("DetectSpaces")) {

@@ -4,6 +4,7 @@ reference output. README.md beside this script explains the method, the commands
 
 import argparse
 import collections
+import difflib
 import html
 import itertools
 import os
@@ -18,6 +19,10 @@ from pathlib import Path
 TOOL_DIR = Path(__file__).resolve().parent
 HARNESS_PRO = TOOL_DIR / 'harness' / 'harness.pro'
 SETS = ('bundled', 'kde')
+CODE_EDITOR_DIR = TOOL_DIR.parents[1]
+QUTEPART_DIR = CODE_EDITOR_DIR / '3rdparty' / 'diegoiast' / 'qutepart-cpp'
+# How the vendored definitions differ from KDE's: written by save-patch, applied by vendor
+LOCAL_SYNTAX_PATCH = QUTEPART_DIR / 'local-syntax.patch'
 
 # KDE generates these definitions at build time from other definitions: mirrors data/CMakeLists.txt of the checkout
 # (generator, source definition, generated definition)
@@ -99,23 +104,28 @@ def check_generator_table(kde):
 
 
 def write_language_db(syntax_dir, cpp_path, qrc_path):
-    """Writes the language database Qutepart compiles in, and the qrc of the definitions. Files are read in sorted order,
-    so a tie in priority resolves the same way on every run."""
+    """Writes the language database Qutepart compiles in (src/hl/language_db.h declares it), and the qrc of the
+    definitions. The definitions are taken in language name order, as KDE's repository holds them: a priority tie goes to
+    the first, in a map here and in the file name lookup of src/hl/language_db.cpp."""
     header = re.compile(r'<language\b([^>]*)>')
 
     def items(text):
         return [item for item in (text or '').split(';') if item]
 
-    maps = {name: {} for name in
-            ('languageNameToXmlFileName', 'mimeTypeToXmlFileName', 'extensionToXmlFileName', 'firstLineToXmlFileName')}
-    indenters = {}
+    definitions = []
     files = sorted(path.name for path in syntax_dir.glob('*.xml'))
     for file in files:
         match = header.search((syntax_dir / file).read_text(encoding='utf-8', errors='replace'))
         if not match:
             print(f'warning: no <language> element in {file}')
             continue
-        attributes = xml_attributes(match.group(1))
+        definitions.append((xml_attributes(match.group(1)), file))
+    definitions.sort(key=lambda definition: definition[0]['name'])
+
+    maps = {name: {} for name in ('languageNameToXmlFileName', 'mimeTypeToXmlFileName', 'firstLineToXmlFileName')}
+    indenters = {}
+    file_name_patterns = []
+    for attributes, file in definitions:
         priority = int(attributes.get('priority', '0'))
 
         def add(map_name, key):
@@ -126,8 +136,7 @@ def write_language_db(syntax_dir, cpp_path, qrc_path):
         add('languageNameToXmlFileName', attributes['name'])
         for mimetype in items(attributes.get('mimetype')):
             add('mimeTypeToXmlFileName', mimetype)
-        for extension in items(attributes.get('extensions')):
-            add('extensionToXmlFileName', extension if '*' in extension else '*' + extension)
+        file_name_patterns += [(pattern, file, priority) for pattern in items(attributes.get('extensions'))]
         for glob in items(attributes.get('firstLineGlobs')):
             add('firstLineToXmlFileName', glob)
         if attributes.get('indenter'):
@@ -137,8 +146,12 @@ def write_language_db(syntax_dir, cpp_path, qrc_path):
         return '"' + text.replace('\\', '\\\\').replace('"', '\\"') + '"'
 
     with open(cpp_path, 'w', encoding='utf-8', newline='\n') as out:
-        out.write('// Written by code-editor/tools/syntax-fidelity/fidelity.py stage\n'
-                  '#include <QMap>\n#include <QString>\n\nnamespace Qutepart {\n')
+        out.write('// Written by code-editor/tools/syntax-fidelity/fidelity.py\n'
+                  '#include "hl/language_db.h"\n\nnamespace Qutepart {\n'
+                  'QList<FileNamePattern> fileNamePatterns = {\n')
+        for pattern, file, priority in file_name_patterns:
+            out.write(f'    {{QStringLiteral({quoted(pattern)}), QStringLiteral({quoted(file)}), {priority}}},\n')
+        out.write('};\n')
         for name, entries in [*maps.items(), ('xmlFileNameToIndenter', indenters)]:
             out.write(f'QMap<QString, QString> create_{name}() {{\n    QMap<QString, QString> map;\n')
             for key, (_, value) in sorted(entries.items()):
@@ -177,6 +190,65 @@ def stage(kde, work):
     commit = subprocess.run(['git', '-C', str(kde), 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True)
     (out / 'KDE_COMMIT').write_text(commit.stdout.strip() if commit.returncode == 0 else 'unknown', encoding='utf-8')
     print(f'staged {count} definitions into {out}')
+
+
+# ---- vendor and save-patch: refresh the vendored definitions ------------------------------------------------------
+
+def write_vendored_language_db():
+    return write_language_db(QUTEPART_DIR / 'syntax', QUTEPART_DIR / 'src' / 'hl' / 'language_db_generated.cpp',
+                             QUTEPART_DIR / 'qutepart-syntax-files.qrc')
+
+
+def vendor(kde, work):
+    stage(kde, work)
+    staged = kde_syntax_set_dir(work) / 'syntax'
+    target = QUTEPART_DIR / 'syntax'
+    for old in target.glob('*.xml'):
+        old.unlink()
+    for definition in staged.glob('*.xml'):
+        shutil.copy2(definition, target)
+
+    if LOCAL_SYNTAX_PATCH.exists():
+        apply = ['git', 'apply', f'--directory={QUTEPART_DIR.relative_to(CODE_EDITOR_DIR).as_posix()}', str(LOCAL_SYNTAX_PATCH)]
+        if subprocess.run(apply, cwd=CODE_EDITOR_DIR).returncode != 0:
+            fail(f'{LOCAL_SYNTAX_PATCH.name} does not apply to the new definitions, which are now in place unpatched: '
+                 'redo the local edits by hand, then run save-patch')
+
+    count = write_vendored_language_db()
+    commit = (kde_syntax_set_dir(work) / 'KDE_COMMIT').read_text(encoding='utf-8')
+    print(f'vendored {count} definitions of KDE syntax-highlighting {commit} into {target}')
+
+
+def save_patch(work):
+    staged = kde_syntax_set_dir(work) / 'syntax'
+    target = QUTEPART_DIR / 'syntax'
+    if not staged.is_dir():
+        fail('no staged set: run vendor first, so that the staged set is the one the vendored definitions came from')
+    staged_names = {path.name for path in staged.glob('*.xml')}
+    vendored_names = {path.name for path in target.glob('*.xml')}
+    if staged_names != vendored_names:
+        fail(f'the vendored and staged definitions differ in files: {sorted(staged_names ^ vendored_names)}')
+
+    patch = []
+    for name in sorted(vendored_names):
+        before, after = ((directory / name).read_text(encoding='utf-8') for directory in (staged, target))
+        if before == after:
+            continue
+        if not before.endswith('\n') or not after.endswith('\n'):
+            fail(f'{name} does not end with a line break, which a unified diff of it would need to mark')
+        patch += difflib.unified_diff(before.splitlines(keepends=True), after.splitlines(keepends=True),
+                                      f'a/syntax/{name}', f'b/syntax/{name}')
+    if patch:
+        with open(LOCAL_SYNTAX_PATCH, 'w', encoding='utf-8', newline='\n') as out:
+            out.write(''.join(patch))
+        print(f'wrote {LOCAL_SYNTAX_PATCH}: {sum(1 for line in patch if line.startswith("+++ "))} definitions differ from KDE')
+    else:
+        # git apply rejects an empty patch
+        LOCAL_SYNTAX_PATCH.unlink(missing_ok=True)
+        print(f'no definition differs from KDE: removed {LOCAL_SYNTAX_PATCH}')
+    # An edit to a <language> element changes the database
+    write_vendored_language_db()
+    print('rewrote the vendored language database and qrc')
 
 
 # ---- build ----------------------------------------------------------------------------------------------------------
@@ -608,6 +680,10 @@ def main():
     bisect_command = command('bisect', 'find the first line of an input that stalls', needs_set=True, needs_qt=True)
     bisect_command.add_argument('file', help='input file name, as in autotests/input')
     bisect_command.add_argument('--timeout', type=int, default=10, help='seconds after which a prefix counts as stalled')
+    command('vendor', 'replace the vendored definitions with the checkout\'s, apply local-syntax.patch, write the '
+                      'vendored language database and qrc')
+    command('save-patch', 'write local-syntax.patch from how the vendored definitions differ from the staged ones, '
+                          'write the vendored language database and qrc', needs_kde=False)
     everything = command('all', 'stage, then build, run and score both sets', needs_qt=True)
     everything.add_argument('--release', action='store_true', help='build optimized; the default is debug')
     everything.add_argument('--stall-seconds', type=int, default=30, help='seconds without progress that count as a stall')
@@ -619,6 +695,10 @@ def main():
 
     if args.command == 'stage':
         stage(kde, work)
+    elif args.command == 'vendor':
+        vendor(kde, work)
+    elif args.command == 'save-patch':
+        save_patch(work)
     elif args.command == 'build':
         build(args.set, work, args.qt, args.release)
     elif args.command == 'run':

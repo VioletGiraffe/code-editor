@@ -3,7 +3,7 @@
 Measures how closely the vendored Qutepart highlights text compared with KDE's syntax-highlighting engine, which the
 syntax definitions are written for. Qutepart reads the same definition files with an engine of its own, so a
 definition can work in KDE and fail in Qutepart. This tool finds such failures and measures fixes to the engine or a
-refresh of the definitions.
+refresh of the definitions. It also refreshes the vendored definitions from a KDE checkout.
 
 ## Method
 
@@ -17,8 +17,9 @@ refresh of the definitions.
   - *Visible mismatch*: they differ in text color in `CodeEditorWidget`, which paints some styles alike (`COLOR_GROUPS` in
     `fidelity.py` mirrors `qutepartThemeFor` in `src/codeeditorwidget.cpp` and must follow it).
 - **Two definition sets:**
-  - `bundled`: the definitions vendored in `3rdparty/diegoiast/qutepart-cpp/syntax`, as the application ships them.
-  - `kde`: the definitions of the checkout, as a refresh of the vendored ones would ship them.
+  - `bundled`: the definitions vendored in `3rdparty/diegoiast/qutepart-cpp/syntax`, as the application ships them:
+    KDE's, with `local-syntax.patch` applied.
+  - `kde`: the definitions of the checkout, unpatched.
 
 The harness (`harness/`) compiles the vendored Qutepart sources with one of the sets, highlights each input with a
 theme that gives every default style its own color, and writes the style of every character.
@@ -31,12 +32,11 @@ theme that gives every default style its own color, and writes the style of ever
   from an included definition, takes the style most definitions give that name.
 - An input whose definition fails to load counts as plain text, which is how `CodeEditorWidget` shows it. The summary
   lists these inputs.
-- The `kde` set lacks two kinds of definitions, and an input that needs one gets no language:
+- Both sets lack two kinds of definitions, and an input that needs one gets no language:
   - the test-only definitions in `autotests/input/syntax`;
   - the Jinja mixes, which KDE generates with a Python generator that needs extra packages.
-- A stall is an input without progress for `--stall-seconds`, not necessarily an endless loop: in a debug build, the
-  bundled C++ definition takes about two minutes for `test-numbers-bug423680.cpp`, through regex backtracking on long
-  number literals.
+- A stall is an input without progress for `--stall-seconds`, not necessarily an endless loop: regex backtracking in a
+  debug build can take that long too.
 
 ## Requirements
 
@@ -72,6 +72,8 @@ platform unless `QT_QPA_PLATFORM` is set, so it needs no display.
 | `diff --set S FILE` | Prints the first lines of one input where Qutepart and KDE differ, with KDE's `itemData` names. |
 | `bisect --set S FILE` | Finds the first line of an input that stalls. |
 | `all` | `stage`, then `build`, `run` and `score` for both sets. |
+| `vendor` | `stage`, then replaces the vendored definitions with the staged ones, applies `local-syntax.patch`, and writes the vendored language database and qrc. |
+| `save-patch` | Writes `local-syntax.patch` from how the vendored definitions differ from the staged ones, and the vendored language database and qrc. |
 
 ### Output
 
@@ -85,6 +87,18 @@ In `<work>/results`, per set:
 | `<set>.stalls` | The inputs that stalled or crashed the harness. |
 | `<set>.warnings` | Qutepart's warnings while loading definitions, counted. |
 | `<set>.runs` | The harness output: a `FILE` line per input, then per text line its runs of `length:Style`. |
+
+## Refreshing the vendored definitions
+
+1. Update the KDE checkout.
+2. Run `vendor`.
+   - If `local-syntax.patch` no longer applies, the new definitions are in place unpatched: redo the local edits listed
+     in `3rdparty/diegoiast/qutepart-cpp/LOCAL_CHANGES.md` by hand, then run `save-patch`.
+3. Run `all`: the `bundled` set should score as the `kde` set, except in the inputs of the patched definitions.
+4. Record the KDE commit in `LOCAL_CHANGES.md`.
+
+To change a local edit, edit the definition in `syntax/` and run `save-patch`. It compares with the staged set in the
+work directory, which must be the KDE commit the definitions were vendored from.
 
 ## Diagnosing a mismatch
 
@@ -115,17 +129,16 @@ In `<work>/results`, per set:
 
 | Set | Characters | Raw mismatch | Visible mismatch | Files under 1% / 1-5% / 5-20% / over 20% | Stalls |
 |---|---|---|---|---|---|
-| `bundled` | 1,025,392 | 21.5% | 19.3% | 105 / 32 / 50 / 103 | 1: `test-numbers-bug423680.cpp` |
-| `kde` | 1,295,271 | 2.7% | 2.6% | 274 / 29 / 18 / 10 | none |
+| `bundled` | 1,295,271 | 2.4% | 2.3% | 277 / 29 / 19 / 6 | none |
+| `kde` | 1,295,271 | 2.3% | 2.2% | 281 / 28 / 16 / 6 | none |
 
-Measured with KDE syntax-highlighting at commit `a418fce`, the vendored Qutepart with the local changes 1 to 8, debug
-builds with Qt 6.12.1 and MSVC. Of the 334 inputs, the `bundled` set has no definition for 43, the `kde` set for 3.
+Measured with KDE syntax-highlighting at commit `a418fce`, which the vendored definitions also come from, the vendored
+Qutepart with the local changes in `LOCAL_CHANGES.md`, debug builds with Qt 6.12.1 and MSVC. Of the 334 inputs, both
+sets have no definition for 3, and every definition loads.
 
-In the `bundled` set, the definitions of 8 inputs fail to load, so that the inputs count as plain text: the vendored
-definitions come from different KDE versions, and some include contexts that the vendored version of the included
-definition lacks. TypeScript, TSX and JSX need a newer JavaScript, and Vue and Org include them; Mustache needs a newer
-CSS, SubRip a newer HTML, Earthfile a newer Bash. Every definition of the `kde` set loads.
+The `bundled` set differs from the `kde` set only in 4 inputs that the patched C++ definition highlights:
+`highlight.cpp`, `systemc.c`, `highlight.y`, `highlight.lex`. The differences are the patch's intent, such as `const`
+as a keyword and function calls as functions.
 
-The `kde` inputs with the most visible mismatch: `test.smali` 48%, `test.sieve` 45%, `highlight.s` 40%,
-`test.clist` 36%, `test-kateconfig` 32%, `todo.txt` 32%, `meson.build` 29%, `klipper.gcode` 22%, `module-info.java` 22%,
-`test.toit` 21%, `vmod.vcc` 16%, `test.mml` 16%.
+The inputs with the most visible mismatch: `test.smali` 48%, `test.clist` 36%, `test-kateconfig` 32%, `todo.txt` 32%,
+`klipper.gcode` 22%, `test.toit` 21%, `vmod.vcc` 16%, `test.mml` 16%, `test.yara` 15%, `example.rmd` 13%.

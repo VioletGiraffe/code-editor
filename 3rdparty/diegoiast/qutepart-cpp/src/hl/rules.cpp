@@ -704,8 +704,11 @@ bool IncludeRulesRule::tryMatchImpl(const TextToMatch &textToMatch, MatchResult 
     return context->tryMatch(textToMatch, result);
 }
 
+LineContinueRule::LineContinueRule(const AbstractRuleParams &params, QChar value)
+    : AbstractRule(params), value(value) {}
+
 bool LineContinueRule::tryMatchImpl(const TextToMatch &textToMatch, MatchResult &result) const {
-    if (textToMatch.text == QLatin1String("\\")) {
+    if (textToMatch.text.size() == 1 && textToMatch.text.at(0) == value) {
         return makeMatchResult(result, 1, true);
     }
 
@@ -877,7 +880,7 @@ void RangeDetectRule::computeFirstChars(int depth) {
 void LineContinueRule::computeFirstChars(int depth) {
     (void)depth;
     firstChars.clear();
-    firstChars.addChar(QChar('\\'));
+    firstChars.addChar(value);
 }
 
 void DetectSpacesRule::computeFirstChars(int depth) {

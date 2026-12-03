@@ -9,35 +9,68 @@
 #include <QMap>
 #include <QRegularExpression>
 #include <QString>
+#include <QStringView>
 
+#include <utility>
+
+#include "language_db.h"
 #include "qutepart.h"
 
 namespace Qutepart {
 
-extern QMap<QString, QString> mimeTypeToXmlFileName;
-extern QMap<QString, QString> languageNameToXmlFileName;
-extern QMap<QString, QString> extensionToXmlFileName;
-extern QMap<QString, QString> firstLineToXmlFileName;
-extern QMap<QString, QString> xmlFileNameToIndenter;
+namespace {
+// A port of KDE's WildcardMatcher: compares from the right, from the given positions
+bool wildcardMatch(QStringView candidate, QStringView wildcard, qsizetype candidatePos, qsizetype wildcardPos) {
+    for (; wildcardPos >= 0; wildcardPos--) {
+        const QChar ch = wildcard.at(wildcardPos);
+        if (ch == u'*') {
+            if (candidatePos == -1) {
+                continue;
+            }
+            if (wildcardPos == 0) {
+                return true;
+            }
+            for (qsizetype j = -1; j <= candidatePos; j++) {
+                if (wildcardMatch(candidate, wildcard, j, wildcardPos - 1)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (candidatePos == -1 || (ch != u'?' && candidate.at(candidatePos) != ch)) {
+            return false;
+        }
+        candidatePos--;
+    }
+    return candidatePos == -1;
+}
 
-/*
- * Search value in map {glob pattern: value}
- * Match string with glob pattern key
- */
-QString searchInGlobMap(const QMap<QString, QString> &map, const QString &string) {
-    QMap<QString, QString>::const_iterator it = map.begin();
-    while (it != map.end()) {
-        QString wildcardExp = QRegularExpression::wildcardToRegularExpression(it.key());
-        QRegularExpression re(QRegularExpression::anchoredPattern(wildcardExp),
-                              QRegularExpression::CaseInsensitiveOption);
-        if (re.match(string).hasMatch()) {
+// As KDE chooses: the highest priority among the definitions with a matching pattern; the first of them on a tie
+QString searchFileNamePatterns(const QString &fileName) {
+    const FileNamePattern *best = nullptr;
+    for (const FileNamePattern &pattern : std::as_const(fileNamePatterns)) {
+        if ((!best || pattern.priority > best->priority) &&
+            wildcardMatch(fileName, pattern.pattern, fileName.size() - 1, pattern.pattern.size() - 1)) {
+            best = &pattern;
+        }
+    }
+    return best ? best->xmlFileName : QString();
+}
+
+// The first glob in key order matching the line, ignoring case; "*" also matches "/"
+QString searchFirstLineGlobs(const QString &firstLine) {
+    for (auto it = firstLineToXmlFileName.cbegin(); it != firstLineToXmlFileName.cend(); ++it) {
+        const QString wildcardExp = QRegularExpression::wildcardToRegularExpression(
+            it.key(), QRegularExpression::NonPathWildcardConversion);
+        const QRegularExpression re(QRegularExpression::anchoredPattern(wildcardExp),
+                                    QRegularExpression::CaseInsensitiveOption);
+        if (re.match(firstLine).hasMatch()) {
             return it.value();
         }
-        ++it;
     }
-
     return QString();
 }
+} // namespace
 
 QString chooseLanguageXmlFileName(const QString &mimeType, const QString &languageName,
                                   const QString &sourceFilePath, const QString &firstLine) {
@@ -49,7 +82,7 @@ QString chooseLanguageXmlFileName(const QString &mimeType, const QString &langua
 
     if (!sourceFilePath.isNull()) {
         QString fileName = QFileInfo(sourceFilePath).fileName();
-        QString xmlName = searchInGlobMap(extensionToXmlFileName, fileName);
+        QString xmlName = searchFileNamePatterns(fileName);
         if (!xmlName.isNull()) {
             return xmlName;
         }
@@ -62,7 +95,7 @@ QString chooseLanguageXmlFileName(const QString &mimeType, const QString &langua
     }
 
     if (!firstLine.isNull()) {
-        QString xmlName = searchInGlobMap(firstLineToXmlFileName, firstLine);
+        QString xmlName = searchFirstLineGlobs(firstLine);
         if (!xmlName.isNull()) {
             return xmlName;
         }

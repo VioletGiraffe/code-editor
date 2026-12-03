@@ -111,7 +111,10 @@ void CodeEditorWidget::setSourceText(const QString& text, const QString& mimeTyp
 	if (text.size() > maxHighlightedTextLength)
 		return;
 
-	const QString langId = Qutepart::chooseLanguage(mimeType, {}, filePath, text.left(100)).id;
+	// A language's first-line globs match the first line, which is capped for a file that is one huge line
+	const QString prefix = text.left(100);
+	const QString firstLine = prefix.left(prefix.indexOf(u'\n')).trimmed();
+	const QString langId = Qutepart::chooseLanguage(mimeType, {}, filePath, firstLine).id;
 	qInfo() << "Language detected:" << langId;
 
 	// Created after the text is set: setTheme() rehighlights the whole document, so the text is highlighted once

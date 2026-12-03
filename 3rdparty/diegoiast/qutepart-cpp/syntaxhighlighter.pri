@@ -6,6 +6,7 @@ HEADERS += \
 	$$PWD/src/hl/context_switcher.h \
 	$$PWD/src/hl/first_chars.h \
 	$$PWD/src/hl/language.h \
+	$$PWD/src/hl/language_db.h \
 	$$PWD/src/hl/loader.h \
 	$$PWD/src/hl/match_result.h \
 	$$PWD/src/hl/rules.h \
