@@ -363,12 +363,13 @@
         <keyword attribute="Data Type" context="#stay" String="types" />
         <keyword attribute="Type Modifiers" context="#stay" String="modifiers" />
         <keyword attribute="Standard Macros" context="#stay" String="StdMacros" />
-        <RegExpr attribute="Internals" context="#stay" String="_[a-zA-Z0-9_]+|[a-zA-Z][a-zA-Z0-9_]*__\b" />
-        <RegExpr attribute="Data Members (m_*)" context="#stay" String="m_[a-zA-Z0-9_]+|[a-z][a-zA-Z0-9_]*_\b" />
+        <RegExpr attribute="Internals" context="#stay" String="_[A-Z0-9_][a-zA-Z0-9_]*|[a-zA-Z][a-zA-Z0-9_]*__\b" />
+        <RegExpr attribute="Data Members (m_*)" context="#stay" String="m_[a-zA-Z0-9_]+|_[a-z][a-zA-Z0-9_]*|[a-z][a-zA-Z0-9_]*_\b" />
         <RegExpr attribute="Globals (g_*)" context="#stay" String="g_[a-zA-Z0-9_]+" />
         <RegExpr attribute="Statics (s_*)" context="#stay" String="s_[a-zA-Z0-9_]+" />
         <RegExpr attribute="CONSTS/MACROS" context="#stay" String="[A-Z][A-Z0-9_]{2,}\b" />
         <RegExpr attribute="Types (*_t/*_type)" context="#stay" String="[a-zA-Z][a-zA-Z0-9_]*_t(ype)?\b" />
+        <RegExpr attribute="Function" context="#stay" String="[a-zA-Z][a-zA-Z0-9_]*(?=\s*\()" />
         <DetectIdentifier />
       </context>
 
@@ -782,7 +783,8 @@
       <itemData name="Control Flow"       defStyleNum="dsControlFlow" spellChecking="false" />
       <itemData name="Keyword"            defStyleNum="dsKeyword"   spellChecking="false" />
       <itemData name="Data Type"          defStyleNum="dsDataType"  spellChecking="false" />
-      <itemData name="Type Modifiers"     defStyleNum="dsAttribute" spellChecking="false" />
+      <itemData name="Type Modifiers"     defStyleNum="dsKeyword"   spellChecking="false" />
+      <itemData name="Function"           defStyleNum="dsFunction"  spellChecking="false" />
       <itemData name="Attribute"          defStyleNum="dsAttribute" spellChecking="false" bold="false" italic="true" />
       <itemData name="Standard Attribute" defStyleNum="dsAttribute" spellChecking="false" bold="false" italic="true" />
       <itemData name="Decimal"            defStyleNum="dsDecVal"    spellChecking="false" />
@@ -796,7 +798,7 @@
       <itemData name="Comment"            defStyleNum="dsComment"   spellChecking="true"  />
       <itemData name="Symbol"             defStyleNum="dsNormal"    spellChecking="false" />
       <itemData name="Separator Symbol"   defStyleNum="dsNormal"    spellChecking="false" />
-      <itemData name="Data Members (m_*)" defStyleNum="dsVariable"  spellChecking="false" />
+      <itemData name="Data Members (m_*)" defStyleNum="dsVariable"  spellChecking="false" underline="1" />
       <itemData name="Globals (g_*)"      defStyleNum="dsVariable"  spellChecking="false" />
       <itemData name="Statics (s_*)"      defStyleNum="dsVariable"  spellChecking="false" />
       <itemData name="Types (*_t/*_type)" defStyleNum="dsDataType"  spellChecking="false" />
