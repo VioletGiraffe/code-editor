@@ -6,3 +6,7 @@
 # cmd.exe is unreliable reading LF-only batch files, notably around goto and its labels, so these alone are CRLF on
 # disk. Their blobs are still LF, as git stores every text file.
 *.bat text eol=crlf
+
+# Written by KDE's indexer, the index and the compressed definitions: binary, kept byte for byte as it writes them
+*.katesyntax binary
+3rdparty/kde/syntax-highlighting/data/syntax/*.xml binary

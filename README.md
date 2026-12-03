@@ -9,16 +9,23 @@ Two qmake static libraries; a consumer links both:
 | Project | Library |
 |---|---|
 | `code-editor.pro` | `code_editor`: `CodeEditorWidget` |
-| `qutepart/qutepart.pro` | `qutepart`: the vendored highlighter, compiled with warnings off |
+| `ksyntaxhighlighting/ksyntaxhighlighting.pro` | `ksyntaxhighlighting`: the vendored KDE syntax-highlighting library and definitions, compiled with warnings off |
+
+## Highlighting
+
+- `src/syntaxdefinitionlookup.h`: picks a file's definition by its name, its MIME type, then its first line. KDE's
+  definitions have no first-line patterns, so the patterns are in this file.
+- `src/palettesyntaxhighlighter.h`: paints a definition's default styles in the palette's colors; the definitions' own
+  colors never apply.
 
 ## Tools
 
-[`tools/syntax-fidelity`](tools/syntax-fidelity/README.md) measures how closely the vendored Qutepart highlights
-KDE's test inputs compared with KDE's own engine, for the vendored definitions and for a KDE checkout's. It also
-refreshes the vendored definitions.
+[`tools/syntax-definitions`](tools/syntax-definitions/README.md) refreshes the vendored library and definitions from a KDE
+checkout, and checks that the vendored build reproduces KDE's reference output.
 
 ## Credits
 
-Syntax highlighting comes from [Qutepart](https://github.com/diegoiast/qutepart-cpp) by Andrei Kopats and Diego Iastrubni, MIT license. A subset of it is vendored in `3rdparty/diegoiast/qutepart-cpp/`, which holds its `LICENSE` and, in `LOCAL_CHANGES.md`, the local edits.
-
-The syntax definitions in its `syntax/` come from [KDE syntax-highlighting](https://invent.kde.org/frameworks/syntax-highlighting); most state their authors and license.
+Syntax highlighting comes from [KDE syntax-highlighting](https://invent.kde.org/frameworks/syntax-highlighting), MIT
+license for the library. It is vendored in `3rdparty/kde/syntax-highlighting/`, which holds the licenses in `LICENSES/`
+and, in `LOCAL_CHANGES.md`, what is vendored and the local edits. Most syntax definitions state their authors and
+license.

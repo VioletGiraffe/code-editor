@@ -17,13 +17,16 @@ MOC_DIR     = ../build/$${OUTPUT_DIR}/$${TARGET}
 
 INCLUDEPATH += \
 	$$PWD/src \
-	$$PWD/3rdparty/diegoiast/qutepart-cpp/include \
-	$$PWD/3rdparty/diegoiast/qutepart-cpp/src \
+	$$PWD/3rdparty/kde/syntax-highlighting/shims \
 	../qtutils \
 	../cpp-template-utils
 
 HEADERS += \
-	src/codeeditorwidget.h
+	src/codeeditorwidget.h \
+	src/palettesyntaxhighlighter.h \
+	src/syntaxdefinitionlookup.h
 
 SOURCES += \
-	src/codeeditorwidget.cpp
+	src/codeeditorwidget.cpp \
+	src/palettesyntaxhighlighter.cpp \
+	src/syntaxdefinitionlookup.cpp

@@ -1,0 +1,45 @@
+--- a/syntax/isocpp.xml
++++ b/syntax/isocpp.xml
+@@ -21,12 +21,13 @@
+     <!ENTITY ppcond0 "\s+(?:0|false)\s*&ppemptypp;">
+     <!ENTITY ppcond1 "\s+(?:1|true)\s*(\|\|([^/]|/[^*/])+)?&ppemptypp;">
+ 
+-    <!ENTITY ident_internal1  "_[a-zA-Z0-9_]+">
++    <!ENTITY ident_internal1  "_[A-Z0-9_][a-zA-Z0-9_]*">
+     <!ENTITY ident_internal2  "[a-zA-Z][a-zA-Z0-9_]*__\b">
+     <!ENTITY ident_internal   "(?:&ident_internal1;|&ident_internal2;)">
+     <!ENTITY ident_member1    "m_[a-zA-Z0-9_]+">
+     <!ENTITY ident_member2    "[a-z][a-zA-Z0-9_]*_\b">
+-    <!ENTITY ident_member     "(?:&ident_member1;|&ident_member2;)">
++    <!ENTITY ident_member3    "_[a-z][a-zA-Z0-9_]*">
++    <!ENTITY ident_member     "(?:&ident_member1;|&ident_member2;|&ident_member3;)">
+     <!ENTITY ident_CONST      "[A-Z][A-Z0-9_]{2,}\b">
+     <!ENTITY ident_type       "[a-zA-Z][a-zA-Z0-9_]*_t(?:ype)?\b">
+     <!ENTITY ident_global     "g_[a-zA-Z0-9_]+">
+@@ -424,6 +425,7 @@
+         <keyword attribute="Type Modifiers" context="#stay" String="modifiers" />
+         <keyword attribute="Standard Macros" context="#stay" String="StdMacros" />
+         <RegExpr context="DispatchIdentifier" String="(&ident_internal;)|(&ident_member;)|(&ident_CONST;)|(&ident_type;)|(&ident_global;)|&ident_static_prefix;" lookAhead="1"/>
++        <RegExpr attribute="Function" context="#stay" String="[a-zA-Z][a-zA-Z0-9_]*(?=\s*\()" />
+         <DetectIdentifier />
+       </context>
+       <context name="DispatchIdentifier" attribute="Normal Text" lineEndContext="#pop">
+@@ -892,7 +894,8 @@
+       <itemData name="Control Flow"       defStyleNum="dsControlFlow" spellChecking="false" />
+       <itemData name="Keyword"            defStyleNum="dsKeyword"   spellChecking="false" />
+       <itemData name="Data Type"          defStyleNum="dsDataType"  spellChecking="false" />
+-      <itemData name="Type Modifiers"     defStyleNum="dsAttribute" spellChecking="false" />
++      <itemData name="Type Modifiers"     defStyleNum="dsKeyword"   spellChecking="false" />
++      <itemData name="Function"           defStyleNum="dsFunction"  spellChecking="false" />
+       <itemData name="Attribute"          defStyleNum="dsAttribute" spellChecking="false" bold="false" italic="true" />
+       <itemData name="Standard Attribute" defStyleNum="dsAttribute" spellChecking="false" bold="false" italic="true" />
+       <itemData name="Decimal"            defStyleNum="dsDecVal"    spellChecking="false" />
+@@ -911,7 +914,7 @@
+       <itemData name="Comment"            defStyleNum="dsComment"   spellChecking="true"  />
+       <itemData name="Symbol"             defStyleNum="dsOperator"  spellChecking="false" />
+       <itemData name="Separator Symbol"   defStyleNum="dsOperator"  spellChecking="false" />
+-      <itemData name="Data Members (m_*)" defStyleNum="dsVariable"  spellChecking="false" />
++      <itemData name="Data Members (m_*)" defStyleNum="dsVariable"  spellChecking="false" underline="1" />
+       <itemData name="Globals (g_*)"      defStyleNum="dsVariable"  spellChecking="false" />
+       <itemData name="Statics (s_*)"      defStyleNum="dsVariable"  spellChecking="false" />
+       <itemData name="Types (*_t/*_type)" defStyleNum="dsDataType"  spellChecking="false" />
