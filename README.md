@@ -1,6 +1,6 @@
 # code-editor
 
-`CodeEditorWidget` (`src/codeeditorwidget.h`): a Qt plain-text editor with line numbers and syntax highlighting, whose highlighting theme follows the application's color scheme. Depends on `qtutils` and `cpp-template-utils`.
+`CodeEditorWidget` (`src/codeeditorwidget.h`): a Qt plain-text editor with line numbers and syntax highlighting, in colors derived from the application palette (qtutils' `theme/csyntaxpalette.h`). Depends on `qtutils` and `cpp-template-utils`.
 
 ## Build
 

@@ -13,7 +13,9 @@ namespace Qutepart {
 	class SyntaxHighlighter;
 }
 
-// A plain text editor with line numbers and syntax highlighting; the highlighting theme follows the application's color scheme
+class QEvent;
+
+// A plain text editor with line numbers and syntax highlighting, in colors derived from the application palette
 class CodeEditorWidget : public CPlainTextEditWithLineNumbers
 {
 public:
@@ -26,6 +28,9 @@ public:
 	void setSourceText(const QString& text, const QString& mimeType, const QString& filePath);
 	// Empty while the text is not highlighted
 	[[nodiscard]] QString languageName() const;
+
+protected:
+	void changeEvent(QEvent* event) override;
 
 private:
 	// A child of document(): deleting it while the document lives clears every block's formats

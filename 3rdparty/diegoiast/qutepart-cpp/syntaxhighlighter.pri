@@ -35,6 +35,4 @@ SOURCES += \
 
 INCLUDEPATH += $$PWD/src $$PWD/include $$PWD/include/qutepart
 
-RESOURCES += \
-	$$PWD/qutepart-syntax-files.qrc \
-	$$PWD/qutepart-theme-data.qrc
+RESOURCES += $$PWD/qutepart-syntax-files.qrc
