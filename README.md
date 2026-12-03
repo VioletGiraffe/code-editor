@@ -11,6 +11,11 @@ Two qmake static libraries; a consumer links both:
 | `code-editor.pro` | `code_editor`: `CodeEditorWidget` |
 | `qutepart/qutepart.pro` | `qutepart`: the vendored highlighter, compiled with warnings off |
 
+## Tools
+
+[`tools/syntax-fidelity`](tools/syntax-fidelity/README.md) measures how closely the vendored Qutepart highlights
+KDE's test inputs compared with KDE's own engine, for the vendored definitions and for a KDE checkout's.
+
 ## Credits
 
 Syntax highlighting comes from [Qutepart](https://github.com/diegoiast/qutepart-cpp) by Andrei Kopats and Diego Iastrubni, MIT license. A subset of it is vendored in `3rdparty/diegoiast/qutepart-cpp/`, which holds its `LICENSE` and, in `LOCAL_CHANGES.md`, the local edits.

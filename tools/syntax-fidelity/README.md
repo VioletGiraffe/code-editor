@@ -1,0 +1,134 @@
+# Syntax fidelity
+
+Measures how closely the vendored Qutepart highlights text compared with KDE's syntax-highlighting engine, which the
+syntax definitions are written for. Qutepart reads the same definition files with an engine of its own, so a
+definition can work in KDE and fail in Qutepart. This tool finds such failures and measures fixes to the engine or a
+refresh of the definitions.
+
+## Method
+
+- **Inputs:** KDE's test inputs (`autotests/input` of a KDE syntax-highlighting checkout), about 330 files in most of
+  the languages it supports.
+- **Expected result:** KDE's reference output for each input (`autotests/reference`), which names the definition's
+  `itemData` of every token.
+- **Comparison:** for every non-whitespace character, the default style KDE's `itemData` maps to (`dsKeyword`, ...)
+  against the default style Qutepart applied.
+  - *Raw mismatch*: the default styles differ.
+  - *Visible mismatch*: they differ in text color in `CodeEditorWidget`, which paints some styles alike (`COLOR_GROUPS` in
+    `fidelity.py` mirrors `qutepartThemeFor` in `src/codeeditorwidget.cpp` and must follow it).
+- **Two definition sets:**
+  - `bundled`: the definitions vendored in `3rdparty/diegoiast/qutepart-cpp/syntax`, as the application ships them.
+  - `kde`: the definitions of the checkout, as a refresh of the vendored ones would ship them.
+
+The harness (`harness/`) compiles the vendored Qutepart sources with one of the sets, highlights each input with a
+theme that gives every default style its own color, and writes the style of every character.
+
+### Limits
+
+- A line whose length differs between the input, the reference and Qutepart's output is skipped; the summary counts
+  them.
+- An `itemData` name maps to a style through the definition Qutepart chose for the input; a name it lacks, such as one
+  from an included definition, takes the style most definitions give that name.
+- An input whose definition fails to load counts as plain text, which is how `CodeEditorWidget` shows it. The summary
+  lists these inputs.
+- The `kde` set lacks two kinds of definitions, and an input that needs one gets no language:
+  - the test-only definitions in `autotests/input/syntax`;
+  - the Jinja mixes, which KDE generates with a Python generator that needs extra packages.
+- A stall is an input without progress for `--stall-seconds`, not necessarily an endless loop: in a debug build, the
+  bundled C++ definition takes about two minutes for `test-numbers-bug423680.cpp`, through regex backtracking on long
+  number literals.
+
+## Requirements
+
+- Python 3.8 or later.
+- Perl, for KDE's definition generators (`stage`). They run from the checkout.
+- A Qt kit: `--qt <kit directory>`, else `QT_ROOT_DIR`, else `qmake` on `PATH`. The kit's `bin` goes on `PATH` for the
+  runs.
+- A C++ toolchain. On Windows the script finds Visual Studio's C++ tools through `vswhere` unless `cl` is on `PATH`, and
+  builds with `jom` if it is on `PATH`, else `nmake`.
+- A checkout of KDE syntax-highlighting:
+  `git clone --depth 1 https://invent.kde.org/frameworks/syntax-highlighting.git`
+
+## Usage
+
+```
+python fidelity.py all --kde <checkout> --work <directory> [--qt <kit directory>]
+```
+
+The work directory:
+
+- must be outside the repository: qmake searches parent directories for a `.qmake.stash`;
+- must have no spaces in its path: qmake splits the `SYNTAX_SET` assignment on them.
+
+A full run takes a few minutes, most of it building the two debug harnesses. The harness runs on Qt's `offscreen`
+platform unless `QT_QPA_PLATFORM` is set, so it needs no display.
+
+| Command | Does |
+|---|---|
+| `stage` | Copies the checkout's definitions, runs KDE's generators for the definitions it builds from others (PHP and Twig mixes, DoxygenLua, XSLT, JSONC), writes Qutepart's language database and the qrc. Warns when the checkout generates a definition the script does not know. |
+| `build --set S` | Builds the harness for a set, debug unless `--release`. |
+| `run --set S` | Highlights every input. An input that stalls or crashes the harness is recorded, and the harness restarts after it. |
+| `score --set S` | Compares the run with the reference output. `--baseline <earlier .scores>` lists the files that changed. |
+| `diff --set S FILE` | Prints the first lines of one input where Qutepart and KDE differ, with KDE's `itemData` names. |
+| `bisect --set S FILE` | Finds the first line of an input that stalls. |
+| `all` | `stage`, then `build`, `run` and `score` for both sets. |
+
+### Output
+
+In `<work>/results`, per set:
+
+| File | Holds |
+|---|---|
+| `<set>.summary.txt` | The totals, the files by visible mismatch, the worst files. |
+| `<set>.scores` | Per input: the definition, characters compared, raw and visible mismatches, skipped lines. |
+| `<set>.pairs` | Mismatches by reference style and Qutepart style, with the inputs that have the most. |
+| `<set>.stalls` | The inputs that stalled or crashed the harness. |
+| `<set>.warnings` | Qutepart's warnings while loading definitions, counted. |
+| `<set>.runs` | The harness output: a `FILE` line per input, then per text line its runs of `length:Style`. |
+
+## Diagnosing a mismatch
+
+1. `<set>.pairs` shows which styles are confused, and in which inputs.
+2. `diff` shows where an input first diverges.
+   - Everything plain from the first line: the definition did not load, or a construct of it is not supported. Check
+     `<set>.warnings`.
+   - Correct up to some token, then wrong for the rest of the line or file: a context switch went wrong there. Find the
+     rule in the definition, and compare how KDE's engine treats it.
+3. KDE's engine is in the checkout's `src/lib`: `abstracthighlighter.cpp` switches contexts and guards against endless
+   loops; `rule.cpp` matches the rules, dynamic ones included; `definition.cpp` and `keywordlist.cpp` load the
+   definitions.
+4. Engine fixes go into the vendored sources and are recorded in `3rdparty/diegoiast/qutepart-cpp/LOCAL_CHANGES.md`.
+   Measure them with `score --baseline`.
+
+## Diagnosing a stall
+
+1. `bisect` finds the first line the input stalls on.
+2. To name the cycle, count the iterations without progress, and print the context names (`Context::name()`) once
+   the count passes a few hundred, in three places:
+   - the loop in `Language::highlightBlock`, for context switches that consume no text;
+   - the loop in `Context::parseBlock`, for a rule that matches without consuming text and stays in the context;
+   - the loop in `Language::switchAtEndOfLine`, for line end contexts that lead to each other.
+3. The engine stops a cycle after 1024 switches, as KDE's does, so a cycle shows up as a mismatch, the rest of the
+   line plain, and no longer as a stall. Remove these guards temporarily to see one stall again.
+
+## Results
+
+| Set | Characters | Raw mismatch | Visible mismatch | Files under 1% / 1-5% / 5-20% / over 20% | Stalls |
+|---|---|---|---|---|---|
+| `bundled` | 1,025,392 | 22.6% | 20.4% | 102 / 32 / 52 / 104 | 1: `test-numbers-bug423680.cpp` |
+| `kde` | 1,295,271 | 9.6% | 9.2% | 221 / 35 / 20 / 55 | none |
+
+Measured with KDE syntax-highlighting at commit `a418fce`, the vendored Qutepart with the local changes 1 to 8, debug
+builds with Qt 6.12.1 and MSVC. Of the 334 inputs, the `bundled` set has no definition for 43, the `kde` set for 3.
+
+Definitions that fail to load, so that their inputs count as plain text:
+
+- `bundled`, 8 inputs: the vendored definitions come from different KDE versions, and some include contexts that the
+  vendored version of the included definition lacks. TypeScript, TSX and JSX need a newer JavaScript, and Vue and Org
+  include them; Mustache needs a newer CSS, SubRip a newer HTML, Earthfile a newer Bash.
+- `kde`, 41 inputs: Qutepart cannot load a context switch that pushes several contexts (`A!B`, `#pop!A!B`). YAML, Zsh,
+  Fish, CSV and LaTeX use one, and the definitions including them fail too, such as Mermaid, Markdown and Perl.
+
+The `kde` inputs with the most visible mismatch among those that load: `test.xmldebug` 87%, `test.smali` 76%,
+`test.sieve` 45%, `setup.iss` 40%, `highlight.s` 40%, `test.clist` 36%, `todo.txt` 32%, `test-kateconfig` 32%,
+`test.xhtml` 31%, `meson.build` 29%, `test.bat` 23%, `module-info.java` 22%.
