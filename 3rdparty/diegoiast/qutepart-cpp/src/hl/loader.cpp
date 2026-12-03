@@ -8,7 +8,10 @@
 #include <QFile>
 #include <QMutex>
 #include <QMutexLocker>
+#include <QSet>
 #include <QSharedPointer>
+
+#include <functional>
 
 #include "qutepart.h"
 #include "rules.h"
@@ -24,6 +27,12 @@ QMap<QString, QSharedPointer<Language>> loadedLanguageCache;
 QMutex loadedLanguageCacheLock;
 
 QList<RulePtr> loadRules(QXmlStreamReader &xmlReader, QString &error);
+
+// Keyword lists of other languages, by language name, read while loading one language
+using KeywordListsByLanguage = QHash<QString, QHash<QString, QStringList>>;
+QHash<QString, QStringList> loadKeywordLists(QXmlStreamReader &xmlReader,
+                                             KeywordListsByLanguage &includedLanguageLists,
+                                             QString &error);
 
 QHash<QString, QString> attrsToInsensitiveHashMap(const QXmlStreamAttributes &attrs) {
     QHash<QString, QString> result;
@@ -405,16 +414,10 @@ Context *loadContext(QXmlStreamReader &xmlReader, QString &error) {
     QString lineEmptyContextText = getAttribute(attrs, "lineEmptyContext", "#stay");
     ContextSwitcher lineEmptyContext = makeContextSwitcher(lineEmptyContextText);
 
-    bool fallthrough = parseBoolAttribute(getAttribute(attrs, "fallthrough", "false"), error);
-    if (!error.isNull()) {
-        error = QString("Failed to parse 'fallthrough': %1").arg(error);
-        return nullptr;
-    }
-
+    // As in KDE: a context falls through exactly when its fallthroughContext switches, and the fallthrough attribute is ignored
     ContextSwitcher fallthroughContext;
-
-    if (fallthrough) {
-        QString fallthroughContextText = getAttribute(attrs, "fallthroughContext", "#stay", true);
+    const QString fallthroughContextText = getAttribute(attrs, "fallthroughContext", "#stay");
+    if (fallthroughContextText != QLatin1String("#stay")) {
         fallthroughContext = makeContextSwitcher(fallthroughContextText);
     }
 
@@ -459,15 +462,12 @@ QList<ContextPtr> loadContexts(QXmlStreamReader &xmlReader, QString &error) {
     return contexts;
 }
 
-QStringList loadKeywordList(QXmlStreamReader &xmlReader, QString &error) {
+// includes: the lists this one includes, "name" from this language or "name##Language" from another
+QStringList loadKeywordList(QXmlStreamReader &xmlReader, QStringList &includes, QString &error) {
     QStringList list;
     while (xmlReader.readNextStartElement()) {
         if (xmlReader.name() == QLatin1String("include")) {
-            // TODO includes in list is not supported yet
-            xmlReader.readElementText();
-            qDebug()
-                << "include list is not supported yet, some parts of language will not be loaded"
-                << xmlReader.device();
+            includes << xmlReader.readElementText().trimmed();
             continue;
         }
         if (xmlReader.name() != QLatin1String("item")) {
@@ -481,12 +481,82 @@ QStringList loadKeywordList(QXmlStreamReader &xmlReader, QString &error) {
     return list;
 }
 
-QHash<QString, QStringList> loadKeywordLists(QXmlStreamReader &xmlReader, QString &error) {
-    QHash<QString, QStringList> lists;
+// Keyword lists of the language named languageName, with their includes resolved
+QHash<QString, QStringList> readKeywordListsOfLanguage(const QString &languageName,
+                                                       KeywordListsByLanguage &includedLanguageLists) {
+    LangInfo langInfo = chooseLanguage(QString(), languageName);
+    if (!langInfo.isValid()) {
+        qWarning() << "Unknown language" << languageName << "in a keyword list include";
+        return {};
+    }
 
+    QFile syntaxFile(":/qutepart/syntax/" + langInfo.id);
+    if (!syntaxFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        qCritical() << "Failed to open syntax file" << syntaxFile.fileName();
+        return {};
+    }
+
+    QXmlStreamReader xmlReader(&syntaxFile);
+    if (!xmlReader.readNextStartElement() || xmlReader.name() != QLatin1String("language") ||
+        !xmlReader.readNextStartElement() || xmlReader.name() != QLatin1String("highlighting")) {
+        qCritical() << "No <highlighting> in" << syntaxFile.fileName();
+        return {};
+    }
+
+    QString error;
+    QHash<QString, QStringList> lists = loadKeywordLists(xmlReader, includedLanguageLists, error);
+    if (!error.isNull()) {
+        qCritical() << "Failed to load keyword lists of" << syntaxFile.fileName() << ":" << error;
+        return {};
+    }
+    return lists;
+}
+
+// Each list gets the items of the lists it includes appended
+void resolveKeywordListIncludes(QHash<QString, QStringList> &lists,
+                                const QHash<QString, QStringList> &includesByList,
+                                KeywordListsByLanguage &includedLanguageLists) {
+    QSet<QString> resolvedLists;
+    std::function<void(const QString &)> resolve = [&](const QString &listName) {
+        if (resolvedLists.contains(listName)) {
+            return;
+        }
+        resolvedLists.insert(listName); // before the includes, so that a cycle of includes ends
+
+        for (const QString &include : includesByList.value(listName)) {
+            const qsizetype separator = include.indexOf(QLatin1String("##"));
+            if (separator < 0) {
+                resolve(include);
+                lists[listName] += lists.value(include);
+                continue;
+            }
+
+            const QString languageName = include.mid(separator + 2);
+            if (!includedLanguageLists.contains(languageName)) {
+                // Inserted empty before reading, so that a cycle of includes between languages ends
+                includedLanguageLists.insert(languageName, {});
+                includedLanguageLists[languageName] =
+                    readKeywordListsOfLanguage(languageName, includedLanguageLists);
+            }
+            lists[listName] += includedLanguageLists.value(languageName).value(include.left(separator));
+        }
+    };
+
+    for (auto it = includesByList.keyBegin(); it != includesByList.keyEnd(); ++it) {
+        resolve(*it);
+    }
+}
+
+QHash<QString, QStringList> loadKeywordLists(QXmlStreamReader &xmlReader,
+                                             KeywordListsByLanguage &includedLanguageLists,
+                                             QString &error) {
+    QHash<QString, QStringList> lists;
+    QHash<QString, QStringList> includesByList;
+
+    // Ends at the first element after the lists, which the caller reads next
     while (xmlReader.readNextStartElement()) {
         if (xmlReader.name() != QLatin1String("list")) {
-            return lists;
+            break;
         }
 
         QXmlStreamAttributes attrs = xmlReader.attributes();
@@ -496,14 +566,19 @@ QHash<QString, QStringList> loadKeywordLists(QXmlStreamReader &xmlReader, QStrin
             return QHash<QString, QStringList>();
         }
 
-        QStringList list = loadKeywordList(xmlReader, error);
+        QStringList includes;
+        QStringList list = loadKeywordList(xmlReader, includes, error);
         if (!error.isNull()) {
             return QHash<QString, QStringList>();
         }
 
         lists[name] = list;
+        if (!includes.isEmpty()) {
+            includesByList[name] = includes;
+        }
     }
 
+    resolveKeywordListIncludes(lists, includesByList, includedLanguageLists);
     return lists;
 }
 
@@ -663,7 +738,9 @@ QList<ContextPtr> loadLanguageSytnax(QXmlStreamReader &xmlReader, QString &keywo
                                      QString &indenter, QSet<QString> &allLanguageKeywords,
                                      QString &start, QString &end, QString &singleLine,
                                      QString &error) {
-    QHash<QString, QStringList> keywordLists = loadKeywordLists(xmlReader, error);
+    KeywordListsByLanguage includedLanguageLists;
+    QHash<QString, QStringList> keywordLists =
+        loadKeywordLists(xmlReader, includedLanguageLists, error);
     if (!error.isNull()) {
         return QList<ContextPtr>();
     }

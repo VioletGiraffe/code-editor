@@ -13,6 +13,11 @@
 
 namespace Qutepart {
 
+namespace {
+// A cycle of context switches that consume no text never ends; KDE stops it after this many switches
+constexpr int maxSwitchesWithoutProgress = 1024;
+} // namespace
+
 Language::Language(const QString &name, const QStringList &extensions, const QStringList &mimetypes,
                    int priority, bool hidden, const QString &indenter,
                    QString startMultilineComment, QString endMultilineComment,
@@ -75,10 +80,18 @@ int Language::highlightBlock(QTextBlock block, const QString &text,
     data->folding.level = data->regions.size();
 
     auto lineContinue = false;
+    int switchesWithoutProgress = 0;
+    int lastColumn = textToMatch.currentColumnIndex;
     do {
         auto const *context = contextStack.currentContext();
         context->parseBlock(contextStack, textToMatch, formats, data->textTypeMap,
                             data->languageMap, lineContinue, data);
+        if (textToMatch.currentColumnIndex != lastColumn) {
+            lastColumn = textToMatch.currentColumnIndex;
+            switchesWithoutProgress = 0;
+        } else if (++switchesWithoutProgress > maxSwitchesWithoutProgress) {
+            break; // the rest of the line stays unhighlighted, as in KDE
+        }
     } while (!textToMatch.isEmpty());
 
     if (!lineContinue) {
@@ -129,7 +142,9 @@ ContextStack Language::getContextStack(QTextBlock block) {
 }
 
 void Language::switchAtEndOfLine(ContextStack &contextStack) {
-    while (!contextStack.currentContext()->lineEndContext().isNull()) {
+    for (int switches = 0; switches < maxSwitchesWithoutProgress &&
+                           !contextStack.currentContext()->lineEndContext().isNull();
+         ++switches) {
         auto const *previousContext = contextStack.currentContext();
         auto const previousDepth = contextStack.depth();
         contextStack.switchTo(contextStack.currentContext()->lineEndContext());

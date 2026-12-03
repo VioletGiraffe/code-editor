@@ -123,19 +123,23 @@ void AbstractRule::dropDynamicWithoutPlaceholders(const QString &pattern) {
 }
 
 namespace {
-QString makeDynamicSubsctitutions(QString pattern, const QStringList &data) {
-    return pattern.replace("%0", QRegularExpression::escape(data.value(0)))
-        .replace("%1", QRegularExpression::escape(data.value(1)))
-        .replace("%2", QRegularExpression::escape(data.value(2)))
-        .replace("%3", QRegularExpression::escape(data.value(3)))
-        .replace("%4", QRegularExpression::escape(data.value(4)));
+// escapeForRegExp: a RegExpr pattern takes the captures as literal text; a StringDetect string takes them as they are
+QString makeDynamicSubsctitutions(QString pattern, const QStringList &data, bool escapeForRegExp) {
+    const auto capture = [&](int index) {
+        return escapeForRegExp ? QRegularExpression::escape(data.value(index)) : data.value(index);
+    };
+    return pattern.replace("%0", capture(0))
+        .replace("%1", capture(1))
+        .replace("%2", capture(2))
+        .replace("%3", capture(3))
+        .replace("%4", capture(4));
 }
 } // namespace
 
 bool StringDetectRule::tryMatchImpl(const TextToMatch &textToMatch, MatchResult &result) const {
     QString pattern = value;
     if (dynamic) {
-        pattern = makeDynamicSubsctitutions(value, *textToMatch.contextData);
+        pattern = makeDynamicSubsctitutions(value, *textToMatch.contextData, false);
     }
 
     if (pattern.isEmpty()) {
@@ -205,22 +209,12 @@ bool DetectCharRule::tryMatchImpl(const TextToMatch &textToMatch, MatchResult &r
     QChar pattern = value;
 
     if (dynamic) {
-        int matchIndex = this->index - 1;
-        if (textToMatch.contextData == nullptr) {
-            qWarning() << "Dynamic DetectCharRule but no data";
-        }
-
-        if (matchIndex >= textToMatch.contextData->length()) {
-            qWarning() << "Invalid DetectChar index" << matchIndex;
+        // The captures hold the whole match at 0, then the groups: char="1" is the first group; as in KDE, 0 never matches
+        const QStringList &captures = *textToMatch.contextData;
+        if (index < 1 || index >= captures.length() || captures.at(index).isEmpty()) {
             return false;
         }
-
-        if (textToMatch.contextData->at(matchIndex).length() != 1) {
-            qWarning() << "Too long DetectChar string " << *textToMatch.contextData;
-            return false;
-        }
-
-        pattern = textToMatch.contextData->at(matchIndex)[0];
+        pattern = captures.at(index).at(0);
     }
 
     if (textToMatch.text.at(0) == pattern) {
@@ -332,7 +326,7 @@ bool RegExpRule::tryMatchImpl(const TextToMatch &textToMatch, MatchResult &resul
 
     QRegularExpressionMatch match;
     if (dynamic) {
-        auto pattern = makeDynamicSubsctitutions(value, *textToMatch.contextData);
+        auto pattern = makeDynamicSubsctitutions(value, *textToMatch.contextData, true);
         if (pattern != dynamicPattern) {
             dynamicPattern = pattern;
             dynamicRegExp = compileRegExp(pattern);
