@@ -13,6 +13,7 @@ Debug:OUTPUT_DIR=debug
 
 DESTDIR = ../bin/$${OUTPUT_DIR}
 OBJECTS_DIR = ../build/$${OUTPUT_DIR}/$${TARGET}
+MOC_DIR     = ../build/$${OUTPUT_DIR}/$${TARGET}
 
 INCLUDEPATH += \
 	$$PWD/src \
