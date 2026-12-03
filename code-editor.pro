@@ -1,0 +1,28 @@
+TEMPLATE = lib
+CONFIG += staticlib
+TARGET = code_editor
+
+QT = core gui widgets
+
+CONFIG -= flat
+
+include(../global.pri)
+
+Release:OUTPUT_DIR=release
+Debug:OUTPUT_DIR=debug
+
+DESTDIR = ../bin/$${OUTPUT_DIR}
+OBJECTS_DIR = ../build/$${OUTPUT_DIR}/$${TARGET}
+
+INCLUDEPATH += \
+	$$PWD/src \
+	$$PWD/3rdparty/diegoiast/qutepart-cpp/include \
+	$$PWD/3rdparty/diegoiast/qutepart-cpp/src \
+	../qtutils \
+	../cpp-template-utils
+
+HEADERS += \
+	src/codeeditorwidget.h
+
+SOURCES += \
+	src/codeeditorwidget.cpp
