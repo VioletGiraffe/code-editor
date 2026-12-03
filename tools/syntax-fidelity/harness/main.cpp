@@ -1,4 +1,7 @@
 // Highlights every input file of a directory with Qutepart and writes the style of every character; see ../README.md
+#include "harness_io.h"
+#include "qutepart_style_theme.h"
+
 #include <hl/syntax_highlighter.h>
 #include <hl_factory.h>
 #include <qutepart/qutepart.h>
@@ -6,38 +9,13 @@
 
 #include <QApplication>
 #include <QByteArray>
-#include <QColor>
 #include <QDir>
 #include <QFile>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QString>
 #include <QStringList>
-#include <QTextBlock>
 #include <QTextDocument>
-#include <QTextLayout>
 
 #include <cstdio>
-#include <iterator>
-#include <vector>
-
-// Qutepart's default styles: the theme gives each a color of its own, so a character's color identifies its style
-static const char* const styleNames[] = { "Normal", "Operator", "Keyword", "ControlFlow", "String", "Char", "VerbatimString",
-	"SpecialString", "DataType", "BuiltIn", "Extension", "DecVal", "BaseN", "Float", "Constant", "SpecialChar", "Function",
-	"Others", "Variable", "Preprocessor", "Import", "Attribute", "Comment", "RegionMarker", "Documentation", "CommentVar",
-	"Annotation", "Error", "Warning", "Alert", "Information" };
-static constexpr int styleCount = int(std::size(styleNames));
-
-static Qutepart::Theme styleIdentifyingTheme()
-{
-	QJsonObject styles;
-	for (int i = 0; i < styleCount; ++i)
-		styles.insert(QString::fromLatin1(styleNames[i]), QJsonObject{ { QStringLiteral("text-color"), QColor(0, 0, i + 1).name() } });
-
-	Qutepart::Theme theme;
-	theme.loadTheme(QJsonDocument{ QJsonObject{ { QStringLiteral("text-styles"), styles } } });
-	return theme;
-}
 
 // One "FILE" line, then one "L" line per text line holding runs of "length:Style"
 // A definition that fails to load is marked "unloaded" in the FILE line, and its lines are all Normal: CodeEditorWidget shows such a file as plain text
@@ -45,9 +23,7 @@ static QByteArray highlightedRuns(const QString& fileName, const QString& text, 
 {
 	// A .syntax file beside the input names the language, as in KDE's test; otherwise CodeEditorWidget::setSourceText's choice
 	// applies, without a MIME type
-	const QString prefix = text.left(100);
-	const QString firstLine = prefix.left(prefix.indexOf(u'\n')).trimmed();
-	const auto lang = syntaxName.isEmpty() ? Qutepart::chooseLanguage({}, {}, fileName, firstLine)
+	const auto lang = syntaxName.isEmpty() ? Qutepart::chooseLanguage({}, {}, fileName, firstLineForDetection(text))
 	                                       : Qutepart::chooseLanguage({}, syntaxName, {}, {});
 	QByteArray out = "FILE\t" + fileName.toUtf8() + '\t' + (lang.isValid() ? lang.id.toUtf8() : QByteArray{ "-" });
 	if (!lang.isValid())
@@ -59,29 +35,7 @@ static QByteArray highlightedRuns(const QString& fileName, const QString& text, 
 	if (highlighter)
 		highlighter->setTheme(&theme); // highlights the whole document
 	out += highlighter ? "\n" : "\tunloaded\n";
-
-	for (QTextBlock block = doc.begin(); block.isValid(); block = block.next())
-	{
-		const int length = int(block.text().size());
-		std::vector<int> styleOfChar(size_t(length), 0);
-		for (const auto& range : block.layout()->formats())
-		{
-			const int style = range.format.foreground().color().blue() - 1;
-			for (int i = range.start; i < range.start + range.length && i < length; ++i)
-				styleOfChar[size_t(i)] = style >= 0 && style < styleCount ? style : 0;
-		}
-
-		out += 'L';
-		for (int i = 0; i < length;)
-		{
-			int end = i;
-			while (end < length && styleOfChar[size_t(end)] == styleOfChar[size_t(i)])
-				++end;
-			out += ' ' + QByteArray::number(end - i) + ':' + styleNames[styleOfChar[size_t(i)]];
-			i = end;
-		}
-		out += '\n';
-	}
+	out += styleRunLines(doc, qutepartStyleNames());
 	delete highlighter;
 	return out;
 }

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Measures how closely the vendored Qutepart highlights KDE's syntax-highlighting test inputs compared with KDE's own
-reference output. README.md beside this script explains the method, the commands and how to read the results."""
+reference output, and times Qutepart against KDE's library. README.md beside this script explains the method, the
+commands and how to read the results."""
 
 import argparse
 import collections
@@ -10,6 +11,7 @@ import itertools
 import os
 import re
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -18,7 +20,9 @@ from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parent
 HARNESS_PRO = TOOL_DIR / 'harness' / 'harness.pro'
+BENCH_DIR = TOOL_DIR / 'bench'
 SETS = ('bundled', 'kde')
+BENCH_ENGINES = ('qutepart', 'kde')
 CODE_EDITOR_DIR = TOOL_DIR.parents[1]
 QUTEPART_DIR = CODE_EDITOR_DIR / '3rdparty' / 'diegoiast' / 'qutepart-cpp'
 # How the vendored definitions differ from KDE's: written by save-patch, applied by vendor
@@ -47,6 +51,8 @@ COLOR_GROUPS = {
 COLOR_GROUP_OF_STYLE = {style: group for group, styles in COLOR_GROUPS.items() for style in styles.split()}
 
 XML_ATTRIBUTE = re.compile(r'([\w:.-]+)\s*=\s*(["\'])(.*?)\2', re.S)
+# Quoted values may hold '>': ftl.xml's author does
+LANGUAGE_ELEMENT = re.compile(r'<language\b((?:[^>"\']|"[^"]*"|\'[^\']*\')*)>')
 
 
 def fail(message):
@@ -103,24 +109,27 @@ def check_generator_table(kde):
               'update KDE_GENERATED_DEFINITIONS')
 
 
+def language_headers(syntax_dir):
+    """(attributes of the <language> element, file name) of every definition, in file name order."""
+    headers = []
+    for path in sorted(syntax_dir.glob('*.xml')):
+        match = LANGUAGE_ELEMENT.search(path.read_text(encoding='utf-8', errors='replace'))
+        if match:
+            headers.append((xml_attributes(match.group(1)), path.name))
+        else:
+            print(f'warning: no <language> element in {path.name}')
+    return headers
+
+
 def write_language_db(syntax_dir, cpp_path, qrc_path):
     """Writes the language database Qutepart compiles in (src/hl/language_db.h declares it), and the qrc of the
     definitions. The definitions are taken in language name order, as KDE's repository holds them: a priority tie goes to
     the first, in a map here and in the file name lookup of src/hl/language_db.cpp."""
-    header = re.compile(r'<language\b([^>]*)>')
-
     def items(text):
         return [item for item in (text or '').split(';') if item]
 
-    definitions = []
     files = sorted(path.name for path in syntax_dir.glob('*.xml'))
-    for file in files:
-        match = header.search((syntax_dir / file).read_text(encoding='utf-8', errors='replace'))
-        if not match:
-            print(f'warning: no <language> element in {file}')
-            continue
-        definitions.append((xml_attributes(match.group(1)), file))
-    definitions.sort(key=lambda definition: definition[0]['name'])
+    definitions = sorted(language_headers(syntax_dir), key=lambda definition: definition[0]['name'])
 
     maps = {name: {} for name in ('languageNameToXmlFileName', 'mimeTypeToXmlFileName', 'firstLineToXmlFileName')}
     indenters = {}
@@ -292,18 +301,22 @@ def build_environment(qmake):
 
 
 def build(set_name, work, qt, release):
-    qmake = find_qmake(qt)
-    env = build_environment(qmake)
-    build_dir = work / f'build-{set_name}'
-    build_dir.mkdir(parents=True, exist_ok=True)
-
-    arguments = [str(qmake), str(HARNESS_PRO), 'CONFIG+=' + ('release' if release else 'debug')]
+    arguments = []
     if set_name == 'kde':
         syntax_set = kde_syntax_set_dir(work)
         if not (syntax_set / 'qutepart-syntax-files.qrc').exists():
             fail('the kde set is not staged: run the stage command first')
         arguments.append('SYNTAX_SET=' + syntax_set.as_posix())
-    subprocess.run(arguments, cwd=build_dir, env=env, check=True)
+    build_project(HARNESS_PRO, work / f'build-{set_name}', qt, release, arguments)
+    print(f'built {harness_executable(work, set_name)}')
+
+
+def build_project(pro, build_dir, qt, release, qmake_arguments):
+    qmake = find_qmake(qt)
+    env = build_environment(qmake)
+    build_dir.mkdir(parents=True, exist_ok=True)
+    subprocess.run([str(qmake), str(pro), 'CONFIG+=' + ('release' if release else 'debug'), *qmake_arguments],
+                   cwd=build_dir, env=env, check=True)
 
     if os.name == 'nt':
         # Resolved here: Windows looks up a bare program name on this process's PATH, not on env's
@@ -314,7 +327,6 @@ def build(set_name, work, qt, release):
     else:
         make = ['make', f'-j{os.cpu_count() or 2}']
     subprocess.run(make, cwd=build_dir, env=env, check=True)
-    print(f'built {harness_executable(work, set_name)}')
 
 
 # ---- run: the harness over every test input, restarted past any input it stalls on ----------------------------------
@@ -404,14 +416,13 @@ def default_styles_by_item(syntax_dir):
 def included_definitions(syntax_dir):
     """Per definition file, the files it includes rules or contexts from ("...##Language"), itself among them,
     transitively."""
-    header = re.compile(r'<language\b([^>]*)>')
     reference = re.compile(r'##([^"<!]+?)(?=["<!])')
     # Not a reference: a keyword list takes only the words, and a keyword rule styles them with its own definition's item
     keyword_list_include = re.compile(r'<include>.*?</include>', re.DOTALL)
     file_of_language, referenced = {}, {}
     for path in sorted(syntax_dir.glob('*.xml')):
         text = path.read_text(encoding='utf-8', errors='replace')
-        match = header.search(text)
+        match = LANGUAGE_ELEMENT.search(text)
         if match:
             file_of_language[xml_attributes(match.group(1)).get('name')] = path.name
         referenced[path.name] = {html.unescape(name) for name in reference.findall(keyword_list_include.sub('', text))}
@@ -690,6 +701,183 @@ def bisect(set_name, work, kde, qt, file_name, timeout):
         print(f'  {number:4}: {lines[number - 1]}')
 
 
+# ---- KDE's definition data: what KDE's library reads its definitions from ------------------------------------------
+
+def cbor(value):
+    """The CBOR encoding of the value types a definition index holds."""
+    def head(major_type, number):
+        if number < 24:
+            return bytes([major_type << 5 | number])
+        for additional, size in ((24, 1), (25, 2), (26, 4), (27, 8)):
+            if number < 1 << (8 * size):
+                return bytes([major_type << 5 | additional]) + number.to_bytes(size, 'big')
+        raise ValueError(f'{number} does not fit CBOR')
+
+    # bool before int: a bool is an int
+    if isinstance(value, bool):
+        return b'\xf5' if value else b'\xf4'
+    if isinstance(value, int):
+        return head(0, value) if value >= 0 else head(1, -1 - value)
+    if isinstance(value, str):
+        encoded = value.encode('utf-8')
+        return head(3, len(encoded)) + encoded
+    if isinstance(value, dict):
+        return head(5, len(value)) + b''.join(cbor(key) + cbor(item) for key, item in value.items())
+    raise TypeError(f'no CBOR encoding for {type(value).__name__}')
+
+
+def write_kde_definition_data(syntax_dir, kde, out):
+    """Writes into `out` what KDE's library loads definitions with: the index of their <language> elements
+    (index.katesyntax, as KDE's katehighlightingindexer writes it), a qrc that holds it beside the definitions, and the
+    version header the library compiles against."""
+    def as_int(text):
+        # As QString::toInt: 0 for what does not parse
+        try:
+            return int(text)
+        except ValueError:
+            return 0
+
+    def as_bool(text):
+        return text == '1' or text.lower() == 'true'
+
+    index = {}
+    for attributes, file in language_headers(syntax_dir):
+        entry = {name: attributes.get(name, '') for name in
+                 ('name', 'alternativeNames', 'section', 'mimetype', 'extensions', 'style', 'author', 'license', 'indenter')}
+        entry.update(version=as_int(attributes.get('version', '')), priority=as_int(attributes.get('priority', '')),
+                     hidden=as_bool(attributes.get('hidden', '')))
+        index[file] = entry
+
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'index.katesyntax').write_bytes(cbor(index))
+    with open(out / 'kde-syntax-data.qrc', 'w', encoding='utf-8', newline='\n') as qrc:
+        qrc.write('<!DOCTYPE RCC>\n<RCC version="1.0">\n    <qresource prefix="/org.kde.syntax-highlighting/syntax">\n'
+                  '        <file>index.katesyntax</file>\n')
+        for path in sorted(syntax_dir.glob('*.xml')):
+            qrc.write(f'        <file alias="{path.name}">{path.as_posix()}</file>\n')
+        qrc.write('    </qresource>\n</RCC>\n')
+
+    # A definition whose kateversion is above the library's version does not load
+    version = re.search(r'set\(KF_VERSION "(\d+)\.(\d+)\.(\d+)"\)', (kde / 'CMakeLists.txt').read_text(encoding='utf-8'))
+    if not version:
+        fail(f'no KF_VERSION in {kde / "CMakeLists.txt"}')
+    major, minor, patch = version.groups()
+    (out / 'ksyntaxhighlighting_version.h').write_text(
+        '// Written by code-editor/tools/syntax-fidelity/fidelity.py from the checkout\'s KF_VERSION\n#pragma once\n'
+        f'#define KSYNTAXHIGHLIGHTING_VERSION_STRING "{major}.{minor}.{patch}"\n'
+        f'#define KSYNTAXHIGHLIGHTING_VERSION_MAJOR {major}\n#define KSYNTAXHIGHLIGHTING_VERSION_MINOR {minor}\n'
+        f'#define KSYNTAXHIGHLIGHTING_VERSION_PATCH {patch}\n'
+        f'#define KSYNTAXHIGHLIGHTING_VERSION (({major} << 16) | ({minor} << 8) | {patch})\n', encoding='utf-8')
+    return len(index)
+
+
+# ---- bench: Qutepart's and KDE's highlighting speed --------------------------------------------------------------------
+
+def bench_executable(work, engine):
+    return work / f'build-bench-{engine}' / (f'syntax_bench_{engine}' + ('.exe' if os.name == 'nt' else ''))
+
+
+def run_bench(executable, arguments, env):
+    """The harness's output lines, split at tabs; fails unless it ran as a release build pinned to the performance cores."""
+    process = subprocess.run([str(executable), *arguments], capture_output=True, text=True, env=env)
+    if process.returncode != 0:
+        fail(f'{executable.name} {" ".join(arguments[:2])} failed with exit code {process.returncode}: {process.stderr.strip()}')
+    lines = [line.split('\t') for line in process.stdout.splitlines()]
+    conditions = next(line for line in lines if line[0] == 'CONDITIONS')
+    if conditions[1] != 'release':
+        fail(f'{executable.name} is a {conditions[1]} build')
+    if os.name == 'nt' and conditions[2] == '0':
+        fail(f'{executable.name} could not pin itself to the performance cores')
+    return lines
+
+
+def spread_of(values):
+    """Median, minimum, maximum."""
+    return statistics.median(values), min(values), max(values)
+
+
+def visible_agreement(paths, runs_a, runs_b):
+    """Per input: the share of non-space characters the two engines paint in the same color, as CodeEditorWidget does."""
+    agreement = {}
+    for path in paths:
+        name = Path(path).name
+        text = Path(path).read_text(encoding='utf-8', errors='replace').replace('\r\n', '\n').split('\n')
+        same = total = 0
+        for line, line_a, line_b in zip(text, runs_a[name][1], runs_b[name][1]):
+            units = [char for char in line for _ in range(utf16_length(char))]
+            for unit, style_a, style_b in zip(units, expand_runs(line_a), expand_runs(line_b)):
+                if not unit.isspace():
+                    total += 1
+                    same += COLOR_GROUP_OF_STYLE.get(style_a, style_a) == COLOR_GROUP_OF_STYLE.get(style_b, style_b)
+        agreement[name] = 100 * same / max(1, total)
+    return agreement
+
+
+def bench(kde, work, qt, passes, loads, inputs):
+    if passes < 2 or loads < 2:
+        fail('a spread needs at least 2 passes and 2 load runs')
+    # Results are keyed by file name
+    duplicates = [name for name, count in collections.Counter(path.name for path in inputs).items() if count > 1]
+    if duplicates:
+        fail(f'inputs share a file name: {", ".join(duplicates)}')
+    data = work / 'bench-kde-data'
+    count = write_kde_definition_data(QUTEPART_DIR / 'syntax', kde, data)
+    print(f'indexed {count} vendored definitions for KDE\'s library into {data}')
+    build_project(BENCH_DIR / 'bench-qutepart.pro', work / 'build-bench-qutepart', qt, True, [])
+    build_project(BENCH_DIR / 'bench-kde.pro', work / 'build-bench-kde', qt, True,
+                  ['KDE_SOURCES=' + kde.as_posix(), 'KDE_DATA=' + data.as_posix()])
+
+    env = harness_environment(qt)
+    results = results_dir(work)
+    paths = [str(path.resolve()) for path in inputs]
+    raw, highlight_times, load_times, initialize_times, languages = [], {}, {}, {}, {}
+    for engine in BENCH_ENGINES:
+        executable = bench_executable(work, engine)
+        lines = run_bench(executable, ['highlight', str(passes), str(results / f'bench-{engine}.runs'), *paths], env)
+        for _, _, name, language, _, nanoseconds in (line for line in lines if line[0] == 'HIGHLIGHT'):
+            highlight_times.setdefault((engine, name), []).append(int(nanoseconds) / 1e6)
+            languages[(engine, name)] = language
+        raw += lines
+        for path in paths:
+            for _ in range(loads):
+                lines = run_bench(executable, ['load', path], env)
+                _, name, _, initialize, load = next(line for line in lines if line[0] == 'LOAD')
+                initialize_times.setdefault(engine, []).append(int(initialize) / 1e6)
+                load_times.setdefault((engine, name), []).append(int(load) / 1e6)
+                raw += lines
+    (results / 'bench.raw').write_text(''.join('\t'.join(line) + '\n' for line in raw), encoding='utf-8')
+
+    names = [Path(path).name for path in paths]
+    sizes = {Path(path).name: Path(path).stat().st_size for path in paths}
+    agreement = visible_agreement(paths, *(read_runs(results / f'bench-{engine}.runs') for engine in BENCH_ENGINES))
+
+    def timing(values):
+        median, low, high = spread_of(values)
+        return f'{median:8.1f} ({low:.1f}-{high:.1f})'
+
+    summary = [f'{passes} timed passes, {loads} load runs per input; times in ms: median (minimum-maximum)', '',
+               'Highlighting a whole document, the language loaded:',
+               f'{"input":28} {"KB":>6} {"Qutepart":>22} {"KDE":>22} {"KDE/Q":>6} {"same color":>10}  language']
+    totals = {engine: 0.0 for engine in BENCH_ENGINES}
+    for name in names:
+        medians = {engine: spread_of(highlight_times[(engine, name)])[0] for engine in BENCH_ENGINES}
+        for engine in BENCH_ENGINES:
+            totals[engine] += medians[engine]
+        chosen = {languages[(engine, name)] for engine in BENCH_ENGINES}
+        summary.append(f'{name:28} {sizes[name] / 1024:6.0f} {timing(highlight_times[("qutepart", name)]):>22} '
+                       f'{timing(highlight_times[("kde", name)]):>22} {medians["kde"] / medians["qutepart"]:6.2f} '
+                       f'{agreement.get(name, 0):9.1f}%  {" / ".join(sorted(chosen))}')
+    summary.append(f'{"total of medians":28} {sum(sizes.values()) / 1024:6.0f} {totals["qutepart"]:8.1f}{"":14} '
+                   f'{totals["kde"]:8.1f}{"":14} {totals["kde"] / totals["qutepart"]:6.2f}')
+    summary += ['', 'First use, one process per run:',
+                f'{"engine setup":28} {"":6} {timing(initialize_times["qutepart"]):>22} {timing(initialize_times["kde"]):>22}']
+    for name in names:
+        summary.append(f'{"load " + languages[("qutepart", name)]:28} {"":6} {timing(load_times[("qutepart", name)]):>22} '
+                       f'{timing(load_times[("kde", name)]):>22}')
+    (results / 'bench.summary.txt').write_text('\n'.join(summary) + '\n', encoding='utf-8')
+    print('\n'.join(summary))
+
+
 # ---- command line -------------------------------------------------------------------------------------------------
 
 def main():
@@ -730,6 +918,11 @@ def main():
     everything = command('all', 'stage, then build, run and score both sets', needs_qt=True)
     everything.add_argument('--release', action='store_true', help='build optimized; the default is debug')
     everything.add_argument('--stall-seconds', type=int, default=30, help='seconds without progress that count as a stall')
+    bench_command = command('bench', 'time Qutepart and KDE\'s library highlighting whole files with the vendored definitions, '
+                                     'in release builds', needs_qt=True)
+    bench_command.add_argument('inputs', nargs='+', type=Path, help='files to highlight')
+    bench_command.add_argument('--passes', type=int, default=5, help='timed passes over all inputs, after a warm-up pass')
+    bench_command.add_argument('--loads', type=int, default=3, help='processes per input that time loading its language')
 
     args = parser.parse_args()
     work = args.work.resolve()
@@ -752,6 +945,8 @@ def main():
         diff(args.set, work, kde, args.file, args.lines)
     elif args.command == 'bisect':
         bisect(args.set, work, kde, args.qt, args.file, args.timeout)
+    elif args.command == 'bench':
+        bench(kde, work, args.qt, args.passes, args.loads, args.inputs)
     elif args.command == 'all':
         stage(kde, work)
         for set_name in SETS:

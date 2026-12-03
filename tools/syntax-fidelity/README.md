@@ -3,7 +3,8 @@
 Measures how closely the vendored Qutepart highlights text compared with KDE's syntax-highlighting engine, which the
 syntax definitions are written for. Qutepart reads the same definition files with an engine of its own, so a
 definition can work in KDE and fail in Qutepart. This tool finds such failures and measures fixes to the engine or a
-refresh of the definitions. It also refreshes the vendored definitions from a KDE checkout.
+refresh of the definitions. It also refreshes the vendored definitions from a KDE checkout, and times Qutepart against
+KDE's library (see [Benchmark](#benchmark)).
 
 ## Method
 
@@ -77,6 +78,7 @@ platform unless `QT_QPA_PLATFORM` is set, so it needs no display.
 | `all` | `stage`, then `build`, `run` and `score` for both sets. |
 | `vendor` | `stage`, then replaces the vendored definitions with the staged ones, applies `local-syntax.patch`, and writes the vendored language database and qrc. |
 | `save-patch` | Writes `local-syntax.patch` from how the vendored definitions differ from the staged ones, and the vendored language database and qrc. |
+| `bench FILE...` | Times Qutepart and KDE's library on the given files; see [Benchmark](#benchmark). |
 
 ### Output
 
@@ -90,6 +92,70 @@ In `<work>/results`, per set:
 | `<set>.stalls` | The inputs that stalled or crashed the harness. |
 | `<set>.warnings` | Qutepart's warnings while loading definitions, counted. |
 | `<set>.runs` | The harness output: a `FILE` line per input, then per text line its runs of `length:Style`. |
+
+## Benchmark
+
+`bench` times the vendored Qutepart against KDE's syntax-highlighting library, both with the vendored definitions:
+
+```
+python fidelity.py bench --kde <checkout> --work <directory> [--qt <kit directory>] FILE...
+```
+
+- **Harness** (`bench/`): `main.cpp` with one engine file each, `engine_qutepart.cpp` and `engine_kde.cpp`; `common/` holds
+  what it shares with the fidelity harness. Both engines highlight
+  through a `QSyntaxHighlighter` on a `QTextDocument`, as `CodeEditorWidget` does, and paint each default style in a
+  color of its own.
+- **KDE's library** compiles from the checkout's `src/lib` through `bench-kde.pro`, without its HTML and ANSI exporters
+  and its definition downloader. `bench/kde/` stands in for two headers KDE's CMake build generates; `bench` writes the
+  version header from the checkout's `KF_VERSION`.
+- **Definition index:** KDE's library reads the definitions' `<language>` elements from `index.katesyntax` instead of
+  every definition. `bench` writes it as KDE's `katehighlightingindexer` does, without the indexer's checks and without
+  compressing the definitions.
+- **Timed:**
+  - *highlighting*: creating the highlighter and highlighting a whole document, the language already loaded. Setting the
+    text is outside the clock. One untimed pass first, then `--passes` timed ones.
+  - *first use*, one process per run (`--loads` per input): the engine's setup, then creating the first highlighter on an
+    empty document, which loads the language and the languages it includes.
+  - KDE's setup reads the index and the themes of `theme-data.qrc`, which its repository always loads. Qutepart's language
+    database is compiled in and built during static initialization, before the clock starts.
+- **Conditions:** release builds. On Windows each harness disables power throttling and pins itself to the performance
+  cores (cpp-template-utils), and `bench` refuses to report a run that could not pin itself.
+- **Check:** the share of non-space characters both engines paint in the same color, to confirm they did the same work.
+
+In `<work>/results`: `bench.summary.txt`, `bench.raw` (every timing), `bench-<engine>.runs` (the styles, in the format of
+the fidelity harness).
+
+### Benchmark results
+
+Medians of 5 passes in ms; the spread between passes was within 5%. Inputs from the Qt 6.12.1 sources.
+
+| Input | KB | Language | Qutepart | KDE | KDE / Qutepart |
+|---|---|---|---|---|---|
+| `qtbase/src/widgets/kernel/qwidget.cpp` | 459 | C++ | 80 | 70 | 0.87 |
+| `qtbase/tests/manual/rhi/shared/imgui/imgui/imgui.cpp` | 661 | C++ | 136 | 113 | 0.83 |
+| `qtbase/src/gui/opengl/qopenglext.h` | 836 | C++ | 186 | 139 | 0.75 |
+| `qtdeclarative/tests/manual/v4/v8-bench.js` | 460 | JavaScript | 251 | 90 | 0.36 |
+| `qtbase/tests/auto/util/androidtestrunner/tst_androidtestrunner.py` | 83 | Python | 11 | 10 | 0.91 |
+| `qtbase/src/corelib/mimetypes/3rdparty/tika-mimetypes.xml` | 319 | XML | 45 | 32 | 0.72 |
+| `qtdeclarative/src/qmltyperegistrar/jsroot_metatypes.json` | 392 | JSONC | 31 | 25 | 0.81 |
+| `qtdeclarative/src/qml/Qt6QmlMacros.cmake` | 266 | CMake | 42 | 38 | 0.90 |
+| `qtbase/tests/testserver/apache2/testdata/www/htdocs/rfcs/rfc2616.html` | 409 | HTML | 23 | 22 | 0.94 |
+| `qtbase/src/3rdparty/libjpeg/ChangeLog.md` | 143 | Markdown | 25 | 36 | 1.45 |
+| Total | 4,028 | | 831 | 576 | 0.69 |
+
+First use, medians of 3 processes in ms:
+
+| | Qutepart | KDE |
+|---|---|---|
+| Engine setup | 0.1 | 4.8 |
+| Loading C++ / JavaScript / Python | 14 / 9 / 16 | 5 / 4 / 4 |
+| Loading XML / JSONC / CMake / HTML | 3 / 3 / 23 / 26 | 2 / 1 / 9 / 9 |
+| Loading Markdown | 178 | 56 |
+
+Both engines paint at least 99.9% of the non-space characters of every input in the same color.
+
+Measured with KDE syntax-highlighting at commit `a418fce` and the vendored definitions, release builds with Qt 6.12.1 and
+MSVC, on an i5-12600KF pinned to its 6 performance cores.
 
 ## Refreshing the vendored definitions
 

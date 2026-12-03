@@ -19,4 +19,6 @@ include($$QUTEPART/syntaxhighlighter.pri)
 
 msvc: QMAKE_CXXFLAGS += /utf-8 /permissive-
 
+INCLUDEPATH += $$PWD/../common
+HEADERS += $$PWD/../common/harness_io.h $$PWD/../common/qutepart_style_theme.h
 SOURCES += main.cpp
