@@ -13,6 +13,8 @@
 #include <QString>
 #include <QTextStream>
 
+#include <optional>
+
 #include "context.h"
 #include "first_chars.h"
 #include "text_to_match.h"
@@ -33,6 +35,8 @@ struct AbstractRuleParams {
     bool dynamic;
     QString beginRegion;
     QString endRegion;
+    QString additionalDeliminators; // added to the language's, for a word rule
+    QString weakDeliminators;       // removed from the language's, for a word rule
 };
 
 class AbstractRule {
@@ -102,6 +106,11 @@ class AbstractRule {
      */
     void dropDynamicWithoutPlaceholders(const QString &pattern);
 
+    // The language's deliminators adjusted by this rule's additional and weak ones, as in KDE
+    QString ruleDeliminators(const QString &languageDeliminators) const;
+    QString additionalDeliminators;
+    QString weakDeliminators;
+
   public:
     /* Rule matching implementation
      * Returns true and fills result on a match; result is untouched otherwise.
@@ -131,7 +140,9 @@ class AbstractStringRule : public AbstractRule {
 
 class KeywordRule : public AbstractRule {
   public:
-    KeywordRule(const AbstractRuleParams &params, const QString &listName);
+    // caseSensitiveOverride: the rule's own "insensitive", which replaces the language's case sensitivity
+    KeywordRule(const AbstractRuleParams &params, const QString &listName,
+                std::optional<bool> caseSensitiveOverride);
 
     void setKeywordParams(const QHash<QString, QStringList> &lists, bool caseSensitive,
                           const QString &, QString &error) override;
@@ -145,8 +156,11 @@ class KeywordRule : public AbstractRule {
 
     QString listName;
     QHash<QString, bool> items;
+    std::optional<bool> caseSensitiveOverride;
     bool caseSensitive;
     const DeliminatorSet *deliminators = sharedDeliminatorSet(QString());
+    // Shared by the keyword rules that match the same words: one of them not matching a word skips it for all, as in KDE
+    int skipId = 0;
 };
 
 class DetectCharRule : public AbstractRule {

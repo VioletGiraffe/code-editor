@@ -5,6 +5,11 @@
  */
 
 #include <QDebug>
+#include <QMutex>
+#include <QMutexLocker>
+#include <QStringList>
+
+#include <algorithm>
 
 #include "loader.h"
 #include "match_result.h"
@@ -17,7 +22,22 @@ namespace Qutepart {
 AbstractRule::AbstractRule(const AbstractRuleParams &params)
     : lookAhead(params.lookAhead), attribute(params.attribute), contextSwitcher(params.context),
       firstNonSpace(params.firstNonSpace), column(params.column), dynamic(params.dynamic),
-      beginRegion(params.beginRegion), endRegion(params.endRegion) {}
+      beginRegion(params.beginRegion), endRegion(params.endRegion),
+      additionalDeliminators(params.additionalDeliminators),
+      weakDeliminators(params.weakDeliminators) {}
+
+QString AbstractRule::ruleDeliminators(const QString &languageDeliminators) const {
+    QString result = languageDeliminators;
+    for (const QChar ch : additionalDeliminators) {
+        if (!result.contains(ch)) {
+            result += ch;
+        }
+    }
+    for (const QChar ch : weakDeliminators) {
+        result.remove(ch);
+    }
+    return result;
+}
 
 void AbstractRule::printDescription(QTextStream &out) const {
     out << "\t\t" << description() << "\n";
@@ -39,10 +59,11 @@ void AbstractRule::ensureFirstChars(int depth) {
 }
 
 void AbstractRule::finalize() {
-    // Capture groups are only ever read back through the stack entry pushed by
+    // Capture groups are only ever read back through the stack entries pushed by
     // a context switch, so a rule which does not push one cannot need them.
-    auto target = contextSwitcher.context();
-    capturesNeeded = !target.isNull() && target->usesCaptures();
+    const QList<ContextPtr> &targets = contextSwitcher.contexts();
+    capturesNeeded = std::any_of(targets.begin(), targets.end(),
+                                 [](const ContextPtr &target) { return target->usesCaptures(); });
 }
 
 void AbstractRule::setStyles(const QHash<QString, Style> &styles, QString &error) {
@@ -66,8 +87,8 @@ void AbstractRule::setTheme(const Theme *theme, QSet<Context *> &visited) {
     qDebug() << "    - rule " << this->name() << args();
 #endif
     style.setTheme(theme);
-    if (contextSwitcher.context()) {
-        contextSwitcher.context()->setTheme(theme, visited);
+    for (const ContextPtr &context : contextSwitcher.contexts()) {
+        context->setTheme(theme, visited);
     }
 }
 
@@ -146,24 +167,45 @@ bool StringDetectRule::tryMatchImpl(const TextToMatch &textToMatch, MatchResult 
         return false;
     }
 
-    if (textToMatch.text.startsWith(pattern)) {
+    if (textToMatch.text.startsWith(pattern, insensitive ? Qt::CaseInsensitive : Qt::CaseSensitive)) {
         return makeMatchResult(result, pattern.length());
     }
 
     return false;
 }
 
-KeywordRule::KeywordRule(const AbstractRuleParams &params, const QString &listName)
-    : AbstractRule(params), listName(listName), caseSensitive(true) {}
+KeywordRule::KeywordRule(const AbstractRuleParams &params, const QString &listName,
+                         std::optional<bool> caseSensitiveOverride)
+    : AbstractRule(params), listName(listName), caseSensitiveOverride(caseSensitiveOverride),
+      caseSensitive(true) {}
+
+namespace {
+// The same id for the same words, case sensitivity and deliminators: such rules fail on the same words
+int keywordSkipId(const QHash<QString, bool> &items, bool caseSensitive, const DeliminatorSet *deliminators) {
+    QStringList words = items.keys();
+    words.sort();
+    const QString key = words.join(QChar(0)) + QChar(0) + (caseSensitive ? QChar('1') : QChar('0')) +
+                        QString::number(quintptr(deliminators));
+
+    static QMutex mutex;
+    static QHash<QString, int> idsByKey;
+    QMutexLocker locker(&mutex);
+    auto it = idsByKey.constFind(key);
+    if (it == idsByKey.constEnd()) {
+        it = idsByKey.insert(key, int(idsByKey.size()) + 1);
+    }
+    return it.value();
+}
+} // namespace
 
 void KeywordRule::setKeywordParams(const QHash<QString, QStringList> &lists, bool newCaseSensitive,
                                    const QString &newDeliminators, QString &error) {
     if (!lists.contains(listName)) {
-        error = QString("List '%1' not found").arg(error);
+        error = QString("List '%1' not found").arg(listName);
         return;
     }
-    this->caseSensitive = newCaseSensitive;
-    this->deliminators = sharedDeliminatorSet(newDeliminators);
+    this->caseSensitive = caseSensitiveOverride.value_or(newCaseSensitive);
+    this->deliminators = sharedDeliminatorSet(ruleDeliminators(newDeliminators));
 
     items.clear();
     const auto &list = lists[listName];
@@ -171,9 +213,14 @@ void KeywordRule::setKeywordParams(const QHash<QString, QStringList> &lists, boo
     for (const auto &word : list) {
         items.insert(this->caseSensitive ? word : word.toLower(), true);
     }
+    skipId = keywordSkipId(items, caseSensitive, deliminators);
 }
 
 bool KeywordRule::tryMatchImpl(const TextToMatch &textToMatch, MatchResult &result) const {
+    if (textToMatch.currentColumnIndex < textToMatch.keywordSkipEnd(skipId)) {
+        return false;
+    }
+
     QStringView word = textToMatch.word(deliminators);
 
     if (word.isEmpty()) {
@@ -189,9 +236,9 @@ bool KeywordRule::tryMatchImpl(const TextToMatch &textToMatch, MatchResult &resu
 
     if (matched) {
         return makeMatchResult(result, word.length());
-    } else {
-        return false;
     }
+    textToMatch.setKeywordSkipEnd(skipId, textToMatch.currentColumnIndex + int(word.length()));
+    return false;
 }
 
 DetectCharRule::DetectCharRule(const AbstractRuleParams &params, QChar value, int index)
@@ -240,24 +287,33 @@ bool AnyCharRule::tryMatchImpl(const TextToMatch &textToMatch, MatchResult &resu
     return false;
 }
 
+// As in KDE: the string matches where a word starts and ends, and may itself contain deliminators ("stateDiagram-v2")
 bool WordDetectRule::tryMatchImpl(const TextToMatch &textToMatch, MatchResult &result) const {
-    QStringView word = textToMatch.word(mDeliminatorSet);
-    if (word.isEmpty()) {
+    const QStringView text = textToMatch.text;
+    if (value.isEmpty() || text.size() < value.size()) {
         return false;
     }
 
-    bool matched = insensitive ? word.compare(value, Qt::CaseInsensitive) == 0 : word == value;
-
-    if (matched) {
-        return makeMatchResult(result, word.length());
-    } else {
+    const int column = textToMatch.currentColumnIndex;
+    if (column > 0 && !mDeliminatorSet->contains(textToMatch.wholeLineText.at(column - 1)) &&
+        !mDeliminatorSet->contains(text.at(0))) {
         return false;
     }
+
+    if (text.first(value.size()).compare(value, insensitive ? Qt::CaseInsensitive : Qt::CaseSensitive) != 0) {
+        return false;
+    }
+
+    if (text.size() == value.size() || mDeliminatorSet->contains(text.at(value.size())) ||
+        mDeliminatorSet->contains(text.at(value.size() - 1))) {
+        return makeMatchResult(result, int(value.size()));
+    }
+    return false;
 }
 
 void WordDetectRule::setKeywordParams(const QHash<QString, QStringList> &, bool,
                                       const QString &deliminatorSet, QString &) {
-    mDeliminatorSet = sharedDeliminatorSet(deliminatorSet);
+    mDeliminatorSet = sharedDeliminatorSet(ruleDeliminators(deliminatorSet));
 }
 
 RegExpRule::RegExpRule(const AbstractRuleParams &params, const QString &value, bool insensitive,
@@ -698,20 +754,9 @@ bool DetectIdentifierRule::tryMatchImpl(const TextToMatch &textToMatch, MatchRes
 
 void KeywordRule::computeFirstChars(int depth) {
     (void)depth;
-    firstChars.clear();
-    for (auto it = items.constBegin(); it != items.constEnd(); ++it) {
-        const auto &word = it.key();
-        if (word.isEmpty()) {
-            continue;
-        }
-        if (caseSensitive) {
-            firstChars.addChar(word.at(0));
-        } else {
-            // Keywords are stored lower-cased and the candidate word is
-            // lower-cased before the lookup, so either case can start a match.
-            firstChars.addCharBothCases(word.at(0));
-        }
-    }
+    // Tried at every position, as in KDE: a word this rule is not tried at would not be skipped, so the rule could
+    // match a keyword inside it ("in" in "xmin")
+    firstChars.setUnknown();
 }
 
 void DetectCharRule::computeFirstChars(int depth) {
@@ -747,7 +792,12 @@ void StringDetectRule::computeFirstChars(int depth) {
         return;
     }
     firstChars.clear();
-    firstChars.addChar(value.at(0));
+    if (insensitive) {
+        firstChars.addCharBothCases(value.at(0));
+        firstChars.setNonAscii();
+    } else {
+        firstChars.addChar(value.at(0));
+    }
 }
 
 void WordDetectRule::computeFirstChars(int depth) {

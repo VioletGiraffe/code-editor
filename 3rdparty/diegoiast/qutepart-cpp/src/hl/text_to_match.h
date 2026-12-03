@@ -7,9 +7,11 @@
 #pragma once
 
 #include <bitset>
+#include <utility>
 
 #include <QString>
 #include <QStringView>
+#include <QVarLengthArray>
 
 namespace Qutepart {
 
@@ -32,10 +34,10 @@ class DeliminatorSet {
 
 /* Returns a shared,long-lived set for `deliminators`.
  *
- * Every keyword-ish rule of a language is built from the same deliminator
- * string, so handing them all the same object lets TextToMatch::word() cache
- * its answer and hand it to each of them in turn instead of re-scanning the
- * word once per rule.
+ * The keyword rules of a language without their own additional or weak
+ * deliminators share one deliminator string, so handing them the same object
+ * lets TextToMatch::word() cache its answer and hand it to each of them in
+ * turn instead of re-scanning the word once per rule.
  */
 const DeliminatorSet *sharedDeliminatorSet(const QString &deliminators);
 
@@ -51,7 +53,14 @@ class TextToMatch {
 
     bool isEmpty() const;
 
+    // The text from here to the next deliminator, as KDE's keyword rule takes it
     QStringView word(const DeliminatorSet *deliminators) const;
+
+    /* As in KDE: a keyword rule that saw a word and did not match does not match inside that word either.
+     * The column it may match from again, per skip id (see KeywordRule::skipId), for the rest of the line.
+     */
+    int keywordSkipEnd(int skipId) const;
+    void setKeywordSkipEnd(int skipId, int column) const;
 
     int currentColumnIndex;
     QString wholeLineText;
@@ -65,6 +74,8 @@ class TextToMatch {
     // The word at the current position, remembered for the rules that follow.
     mutable const DeliminatorSet *cachedWordDeliminators = nullptr;
     mutable QStringView cachedWord;
+
+    mutable QVarLengthArray<std::pair<int, int>, 8> keywordSkipEnds;
 };
 
 } // namespace Qutepart

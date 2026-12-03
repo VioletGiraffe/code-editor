@@ -51,8 +51,9 @@ void ContextStack::switchTo(const ContextSwitcher &operation, const QStringList 
         }
     }
 
-    if (!operation.context().isNull()) {
-        items.append(ContextStackItem(operation.context().data(), data));
+    // Every pushed context gets the captures, as in KDE
+    for (const ContextPtr &context : operation.contexts()) {
+        items.append(ContextStackItem(context.data(), data));
     }
 }
 

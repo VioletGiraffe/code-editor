@@ -115,20 +115,17 @@ In `<work>/results`, per set:
 
 | Set | Characters | Raw mismatch | Visible mismatch | Files under 1% / 1-5% / 5-20% / over 20% | Stalls |
 |---|---|---|---|---|---|
-| `bundled` | 1,025,392 | 22.6% | 20.4% | 102 / 32 / 52 / 104 | 1: `test-numbers-bug423680.cpp` |
-| `kde` | 1,295,271 | 9.6% | 9.2% | 221 / 35 / 20 / 55 | none |
+| `bundled` | 1,025,392 | 21.5% | 19.3% | 105 / 32 / 50 / 103 | 1: `test-numbers-bug423680.cpp` |
+| `kde` | 1,295,271 | 2.7% | 2.6% | 274 / 29 / 18 / 10 | none |
 
 Measured with KDE syntax-highlighting at commit `a418fce`, the vendored Qutepart with the local changes 1 to 8, debug
 builds with Qt 6.12.1 and MSVC. Of the 334 inputs, the `bundled` set has no definition for 43, the `kde` set for 3.
 
-Definitions that fail to load, so that their inputs count as plain text:
+In the `bundled` set, the definitions of 8 inputs fail to load, so that the inputs count as plain text: the vendored
+definitions come from different KDE versions, and some include contexts that the vendored version of the included
+definition lacks. TypeScript, TSX and JSX need a newer JavaScript, and Vue and Org include them; Mustache needs a newer
+CSS, SubRip a newer HTML, Earthfile a newer Bash. Every definition of the `kde` set loads.
 
-- `bundled`, 8 inputs: the vendored definitions come from different KDE versions, and some include contexts that the
-  vendored version of the included definition lacks. TypeScript, TSX and JSX need a newer JavaScript, and Vue and Org
-  include them; Mustache needs a newer CSS, SubRip a newer HTML, Earthfile a newer Bash.
-- `kde`, 41 inputs: Qutepart cannot load a context switch that pushes several contexts (`A!B`, `#pop!A!B`). YAML, Zsh,
-  Fish, CSV and LaTeX use one, and the definitions including them fail too, such as Mermaid, Markdown and Perl.
-
-The `kde` inputs with the most visible mismatch among those that load: `test.xmldebug` 87%, `test.smali` 76%,
-`test.sieve` 45%, `setup.iss` 40%, `highlight.s` 40%, `test.clist` 36%, `todo.txt` 32%, `test-kateconfig` 32%,
-`test.xhtml` 31%, `meson.build` 29%, `test.bat` 23%, `module-info.java` 22%.
+The `kde` inputs with the most visible mismatch: `test.smali` 48%, `test.sieve` 45%, `highlight.s` 40%,
+`test.clist` 36%, `test-kateconfig` 32%, `todo.txt` 32%, `meson.build` 29%, `klipper.gcode` 22%, `module-info.java` 22%,
+`test.toit` 21%, `vmod.vcc` 16%, `test.mml` 16%.

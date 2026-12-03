@@ -12,6 +12,7 @@
 #include <QSharedPointer>
 
 #include <functional>
+#include <optional>
 
 #include "qutepart.h"
 #include "rules.h"
@@ -99,29 +100,30 @@ QString processEscapeSequences(QString value) {
     return value;
 }
 
+// Parsed as KDE does: "#pop" repeated, then after a "!" the contexts to push, separated by "!"
 ContextSwitcher makeContextSwitcher(QString contextOperation) {
     int popsCount = 0;
-    QString contextToSwitch;
-
-    QString rest = contextOperation;
-    while (rest.startsWith("#pop")) {
+    QStringView rest = contextOperation;
+    while (rest.startsWith(QLatin1String("#pop"))) {
         popsCount += 1;
-        rest = rest.remove(0, 4); // 4 is length of '#pop'
-        if (rest.startsWith("!")) {
-            rest = rest.remove(0, 1); // remove !
+        rest = rest.sliced(4); // 4 is length of '#pop'
+        if (rest.startsWith(QLatin1Char('!'))) {
+            rest = rest.sliced(1);
+            break;
         }
     }
 
-    if (rest == "#stay") {
+    QStringList contextsToPush;
+    if (rest == QLatin1String("#stay")) {
         if (popsCount > 0) {
             qWarning() << QString("Invalid context operation '%1'").arg(contextOperation);
         }
     } else {
-        contextToSwitch = rest;
+        contextsToPush = rest.toString().split(QLatin1Char('!'), Qt::SkipEmptyParts);
     }
 
-    if (popsCount > 0 || (!contextToSwitch.isNull())) {
-        return ContextSwitcher(popsCount, contextToSwitch, contextOperation);
+    if (popsCount > 0 || !contextsToPush.isEmpty()) {
+        return ContextSwitcher(popsCount, contextsToPush, contextOperation);
     } else {
         return ContextSwitcher();
     }
@@ -163,8 +165,16 @@ AbstractRuleParams parseAbstractRuleParams(const QXmlStreamAttributes &attrs, QS
         }
     }
 
-    return AbstractRuleParams{attribute, context, lookAhead,   firstNonSpace,
-                              column,    dynamic, beginRegion, endRegion};
+    return AbstractRuleParams{attribute,
+                              context,
+                              lookAhead,
+                              firstNonSpace,
+                              column,
+                              dynamic,
+                              beginRegion,
+                              endRegion,
+                              getAttribute(attrs, "additionalDeliminator"),
+                              getAttribute(attrs, "weakDeliminator")};
 }
 
 template <class RuleClass>
@@ -191,7 +201,16 @@ KeywordRule *loadKeywordRule(const QXmlStreamAttributes &attrs, const AbstractRu
         return nullptr;
     }
 
-    return new KeywordRule(params, listName);
+    std::optional<bool> caseSensitiveOverride;
+    if (attrs.hasAttribute("insensitive")) {
+        caseSensitiveOverride = !parseBoolAttribute(getAttribute(attrs, "insensitive"), error);
+        if (!error.isNull()) {
+            error = QString("Failed to parse 'insensitive': %1").arg(error);
+            return nullptr;
+        }
+    }
+
+    return new KeywordRule(params, listName, caseSensitiveOverride);
 }
 
 DetectCharRule *loadDetectChar(const QXmlStreamAttributes &attrs, const AbstractRuleParams &params,
@@ -712,25 +731,18 @@ void loadKeywordParams(const QXmlStreamAttributes &attrs, QString &keywordDelimi
 
     QSet<QChar> deliminatorSet = strToSet(keywordDeliminators);
 
-    if (attrs.hasAttribute("weakDeliminator")) {
-        QSet<QChar> weakSet = strToSet(getAttribute(attrs, "weakDeliminator"));
-        deliminatorSet.subtract(weakSet);
-    }
-
+    // A character in both sets is not a deliminator, as in KDE
     if (attrs.hasAttribute("additionalDeliminator")) {
         QSet<QChar> additionalSet = strToSet(getAttribute(attrs, "additionalDeliminator"));
         deliminatorSet.unite(additionalSet);
     }
 
-    keywordDeliminators = setToStr(deliminatorSet);
-}
-
-void makeKeywordsLowerCase(QHash<QString, QStringList> &keywordLists) {
-    for (auto &list : keywordLists) {
-        for (int i = 0; i < list.size(); i++) {
-            list[i] = list[i].toLower();
-        }
+    if (attrs.hasAttribute("weakDeliminator")) {
+        QSet<QChar> weakSet = strToSet(getAttribute(attrs, "weakDeliminator"));
+        deliminatorSet.subtract(weakSet);
     }
+
+    keywordDeliminators = setToStr(deliminatorSet);
 }
 
 // Load keyword lists, contexts, attributes
@@ -768,10 +780,7 @@ QList<ContextPtr> loadLanguageSytnax(QXmlStreamReader &xmlReader, QString &keywo
                 return QList<ContextPtr>();
             }
 
-            // Convert all list items to lowercase
-            if (!keywordsKeySensitive) {
-                makeKeywordsLowerCase(keywordLists);
-            }
+            // The lists keep their case: a keyword rule can override the case sensitivity, and lowers its own copy
         } else if (xmlReader.name() == QLatin1String("comments")) {
             loadComments(xmlReader, start, end, singleLine, error);
             if (!error.isNull()) {
@@ -798,7 +807,7 @@ QList<ContextPtr> loadLanguageSytnax(QXmlStreamReader &xmlReader, QString &keywo
 
     for (auto const &kwList : std::as_const(keywordLists)) {
         for (auto const &word : std::as_const(kwList)) {
-            allLanguageKeywords += word;
+            allLanguageKeywords += keywordsKeySensitive ? word : word.toLower();
         }
     }
 

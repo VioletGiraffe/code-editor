@@ -7,8 +7,10 @@
 #pragma once
 
 #include <QHash>
+#include <QList>
 #include <QSharedPointer>
 #include <QString>
+#include <QStringList>
 
 namespace Qutepart {
 
@@ -18,7 +20,7 @@ typedef QSharedPointer<Context> ContextPtr;
 class ContextSwitcher {
   public:
     ContextSwitcher();
-    ContextSwitcher(int popsCount, const QString &contextName, const QString &contextOperation);
+    ContextSwitcher(int popsCount, const QStringList &contextNames, const QString &contextOperation);
 
     QString toString() const;
     bool isNull() const;
@@ -26,12 +28,13 @@ class ContextSwitcher {
     void resolveContextReferences(const QHash<QString, ContextPtr> &contexts, QString &error);
 
     int popsCount() const { return _popsCount; }
-    ContextPtr context() const { return _context; }
+    // The contexts pushed after the pops, the new current one last: "A!B" pushes A, then B
+    const QList<ContextPtr> &contexts() const { return _contexts; }
 
   protected:
     int _popsCount;
-    QString contextName;
-    ContextPtr _context;
+    QStringList contextNames;
+    QList<ContextPtr> _contexts;
     QString contextOperation;
 };
 

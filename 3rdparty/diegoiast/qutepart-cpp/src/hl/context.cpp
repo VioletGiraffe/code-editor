@@ -7,6 +7,8 @@
 #include <QDebug>
 #include <QScopedPointer>
 
+#include <initializer_list>
+
 #include "context.h"
 #include "match_result.h"
 #include "rules.h"
@@ -63,17 +65,11 @@ void Context::setTheme(const Theme *theme, QSet<Context *> &visited) {
 
     style.setTheme(theme);
 
-    if (_lineEndContext.context()) {
-        _lineEndContext.context()->setTheme(theme, visited);
-    }
-    if (_lineBeginContext.context()) {
-        _lineBeginContext.context()->setTheme(theme, visited);
-    }
-    if (_lineEmptyContext.context()) {
-        _lineEmptyContext.context()->setTheme(theme, visited);
-    }
-    if (fallthroughContext.context()) {
-        fallthroughContext.context()->setTheme(theme, visited);
+    for (const ContextSwitcher *switcher :
+         {&_lineEndContext, &_lineBeginContext, &_lineEmptyContext, &fallthroughContext}) {
+        for (const ContextPtr &context : switcher->contexts()) {
+            context->setTheme(theme, visited);
+        }
     }
 
     for (auto &rule : rules) {

@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 
+#include <utility>
+
 #include "loader.h"
 
 #include "context_switcher.h"
@@ -12,9 +14,9 @@ namespace Qutepart {
 
 ContextSwitcher::ContextSwitcher() : _popsCount(0) {}
 
-ContextSwitcher::ContextSwitcher(int popsCount, const QString &contextName,
+ContextSwitcher::ContextSwitcher(int popsCount, const QStringList &contextNames,
                                  const QString &contextOperation)
-    : _popsCount(popsCount), contextName(contextName), contextOperation(contextOperation) {}
+    : _popsCount(popsCount), contextNames(contextNames), contextOperation(contextOperation) {}
 
 QString ContextSwitcher::toString() const { return contextOperation; }
 
@@ -22,21 +24,21 @@ bool ContextSwitcher::isNull() const { return contextOperation.isEmpty(); }
 
 void ContextSwitcher::resolveContextReferences(const QHash<QString, ContextPtr> &contexts,
                                                QString &error) {
-    if (contextName.isEmpty()) {
-        return;
-    }
+    for (const QString &contextName : std::as_const(contextNames)) {
+        if (contextName.contains('#')) {
+            // An external context that fails to load is left out of the switch
+            if (ContextPtr external = loadExternalContext(contextName)) {
+                _contexts.append(external);
+            }
+            continue;
+        }
 
-    if (contextName.contains('#')) {
-        _context = loadExternalContext(contextName);
-        return;
+        if (!contexts.contains(contextName)) {
+            error = QString("Failed to get context '%1'").arg(contextName);
+            return;
+        }
+        _contexts.append(contexts[contextName]);
     }
-
-    if (!contexts.contains(contextName)) {
-        error = QString("Failed to get context '%1'").arg(contextName);
-        return;
-    }
-
-    _context = contexts[contextName];
 }
 
 } // namespace Qutepart

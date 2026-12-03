@@ -89,13 +89,6 @@ QStringView TextToMatch::word(const DeliminatorSet *deliminators) const {
     cachedWordDeliminators = deliminators;
     cachedWord = QStringView();
 
-    if (currentColumnIndex > 0) {
-        QChar prevChar = wholeLineText[currentColumnIndex - 1];
-        if (!deliminators->contains(prevChar)) {
-            return cachedWord;
-        }
-    }
-
     int wordEndIndex = 0;
     for (; wordEndIndex < text.length(); wordEndIndex++) {
         if (deliminators->contains(text.at(wordEndIndex))) {
@@ -107,6 +100,25 @@ QStringView TextToMatch::word(const DeliminatorSet *deliminators) const {
     }
 
     return cachedWord;
+}
+
+int TextToMatch::keywordSkipEnd(int skipId) const {
+    for (const auto &[id, column] : keywordSkipEnds) {
+        if (id == skipId) {
+            return column;
+        }
+    }
+    return 0;
+}
+
+void TextToMatch::setKeywordSkipEnd(int skipId, int column) const {
+    for (auto &[id, skipEnd] : keywordSkipEnds) {
+        if (id == skipId) {
+            skipEnd = column;
+            return;
+        }
+    }
+    keywordSkipEnds.append({skipId, column});
 }
 
 } // namespace Qutepart
