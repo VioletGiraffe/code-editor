@@ -8,6 +8,7 @@
 #include <QScopedPointer>
 
 #include <initializer_list>
+#include <utility>
 
 #include "context.h"
 #include "match_result.h"
@@ -147,10 +148,27 @@ bool Context::usesCaptures() const {
 }
 
 void Context::finalize() {
+    resolveIncludedAttribute();
     for (auto &rule : rules) {
         rule->finalize();
     }
     buildRuleIndex();
+}
+
+void Context::resolveIncludedAttribute() {
+    if (includedAttributeResolved) {
+        return;
+    }
+    // Set before the includes: a cycle of includes ends here and keeps the attribute this context has so far
+    includedAttributeResolved = true;
+    for (const auto &rule : std::as_const(rules)) {
+        if (const auto *include = dynamic_cast<const IncludeRulesRule *>(rule.data())) {
+            if (const ContextPtr source = include->attributeSource()) {
+                source->resolveIncludedAttribute();
+                style = source->style;
+            }
+        }
+    }
 }
 
 const FirstCharSet &Context::firstCharsOfRules(int depth) const {

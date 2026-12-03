@@ -333,7 +333,13 @@ IncludeRulesRule *loadIncludeRulesRule(const QXmlStreamAttributes &attrs,
         return nullptr;
     }
 
-    return new IncludeRulesRule(params, contextName);
+    bool includeAttribute = parseBoolAttribute(getAttribute(attrs, "includeAttrib", "false"), error);
+    if (!error.isNull()) {
+        error = QString("Failed to parse 'includeAttrib': %1").arg(error);
+        return nullptr;
+    }
+
+    return new IncludeRulesRule(params, contextName, includeAttribute);
 }
 
 AbstractRule *loadRule(QXmlStreamReader &xmlReader, QString &error) {

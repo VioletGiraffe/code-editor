@@ -144,16 +144,19 @@ void AbstractRule::dropDynamicWithoutPlaceholders(const QString &pattern) {
 }
 
 namespace {
-// escapeForRegExp: a RegExpr pattern takes the captures as literal text; a StringDetect string takes them as they are
+/* As KDE's replaceCaptures: "%N" becomes capture group N, for every group the match had.
+ * The highest group goes first, so that "%12" is not taken for "%1" and a "2".
+ * "%0" and a "%N" beyond the groups stay as they are.
+ * escapeForRegExp: a RegExpr pattern takes the captures as literal text; a StringDetect string takes them as they are.
+ */
 QString makeDynamicSubsctitutions(QString pattern, const QStringList &data, bool escapeForRegExp) {
-    const auto capture = [&](int index) {
-        return escapeForRegExp ? QRegularExpression::escape(data.value(index)) : data.value(index);
-    };
-    return pattern.replace("%0", capture(0))
-        .replace("%1", capture(1))
-        .replace("%2", capture(2))
-        .replace("%3", capture(3))
-        .replace("%4", capture(4));
+    // data holds the whole match at 0, then the groups
+    for (qsizetype group = data.size() - 1; group >= 1; --group) {
+        const QString &capture = data.at(group);
+        pattern.replace(QLatin1Char('%') + QString::number(group),
+                        escapeForRegExp ? QRegularExpression::escape(capture) : capture);
+    }
+    return pattern;
 }
 } // namespace
 
@@ -651,8 +654,9 @@ bool RangeDetectRule::tryMatchImpl(const TextToMatch &textToMatch, MatchResult &
     return false;
 }
 
-IncludeRulesRule::IncludeRulesRule(const AbstractRuleParams &params, const QString &contextName)
-    : AbstractRule(params), contextName(contextName) {}
+IncludeRulesRule::IncludeRulesRule(const AbstractRuleParams &params, const QString &contextName,
+                                   bool includeAttribute)
+    : AbstractRule(params), contextName(contextName), includeAttribute(includeAttribute) {}
 
 void IncludeRulesRule::resolveContextReferences(const QHash<QString, ContextPtr> &contexts,
                                                 QString &error) {

@@ -99,7 +99,7 @@ class AbstractRule {
     }
     bool firstCharsReady = false;
 
-    /* A rule flagged dynamic whose pattern has no %0..%4 placeholder would
+    /* A rule flagged dynamic whose pattern has no %N placeholder would
      * substitute nothing into it. Dropping the flag lets it be compiled once
      * and lets its first characters be known - dynamic patterns are otherwise
      * rebuilt, recompiled and JIT-compiled on every single match attempt.
@@ -362,7 +362,11 @@ class LineContinueRule : public AbstractRule {
 
 class IncludeRulesRule : public AbstractRule {
   public:
-    IncludeRulesRule(const AbstractRuleParams &params, const QString &contextName);
+    // includeAttribute: the including context takes the attribute of the included one (includeAttrib)
+    IncludeRulesRule(const AbstractRuleParams &params, const QString &contextName, bool includeAttribute);
+
+    // The context whose attribute the including context takes; null without includeAttrib
+    ContextPtr attributeSource() const { return includeAttribute ? context : ContextPtr(); }
 
     QString name() const override { return "IncludeRules"; }
     QString args() const override { return contextName; }
@@ -377,6 +381,7 @@ class IncludeRulesRule : public AbstractRule {
 
     QString contextName;
     ContextPtr context;
+    bool includeAttribute;
 };
 
 class DetectSpacesRule : public AbstractRule {

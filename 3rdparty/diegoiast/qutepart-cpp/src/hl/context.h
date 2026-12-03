@@ -120,6 +120,11 @@ class Context {
     mutable bool ruleFirstCharsBusy = false;
 
     void buildRuleIndex();
+
+    /* As in KDE: an IncludeRules with includeAttrib gives this context the attribute of the included context, the last
+     * such IncludeRules winning; transitively, so the included context resolves its own first. */
+    void resolveIncludedAttribute();
+    bool includedAttributeResolved = false;
 };
 
 } // namespace Qutepart

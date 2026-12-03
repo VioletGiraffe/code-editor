@@ -39,9 +39,12 @@ Edits on top of upstream:
    - a context switch pushes a chain of contexts (`#pop!A!B`), as in KDE; `ContextSwitcher` holds a list of contexts,
      and `ContextStack::switchTo` pushes them all with the same captures;
    - `<keywords>` applies `weakDeliminator` after `additionalDeliminator`, as in KDE;
+   - an `IncludeRules` with `includeAttrib` gives the including context the attribute of the included one, as in KDE
+     (`Context::resolveIncludedAttribute`, in `context.cpp`);
    - a `keyword` rule's own `insensitive` overrides the language's case sensitivity, as in KDE; the keyword lists keep
      their case, and each rule lowers its own copy.
 5. `src/hl/rules.cpp`, dynamic rules as in KDE:
+   - `%N` is replaced for every capture group the match had, not only `%1` to `%4`; `%0` stays as it is;
    - `StringDetect` takes the captures unescaped; only `RegExpr` escapes them;
    - `DetectChar` with `char="N"` takes the first character of capture group N.
    And as in KDE:
