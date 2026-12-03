@@ -1,0 +1,16 @@
+# code-editor
+
+`CodeEditorWidget` (`src/codeeditorwidget.h`): a Qt plain-text editor with line numbers and syntax highlighting, whose highlighting theme follows the application's color scheme. Depends on `qtutils` and `cpp-template-utils`.
+
+## Build
+
+Two qmake static libraries; a consumer links both:
+
+| Project | Library |
+|---|---|
+| `code-editor.pro` | `code_editor`: `CodeEditorWidget` |
+| `qutepart/qutepart.pro` | `qutepart`: the vendored highlighter, compiled with warnings off |
+
+## Credits
+
+Syntax highlighting comes from [Qutepart](https://github.com/diegoiast/qutepart-cpp) by Andrei Kopats and Diego Iastrubni, MIT license. A subset of it is vendored in `3rdparty/diegoiast/qutepart-cpp/`, which holds its `LICENSE` and, in `LOCAL_CHANGES.md`, the local edits.
