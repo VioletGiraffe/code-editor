@@ -28,8 +28,11 @@ theme that gives every default style its own color, and writes the style of ever
 
 - A line whose length differs between the input, the reference and Qutepart's output is skipped; the summary counts
   them.
-- An `itemData` name maps to a style through the definition Qutepart chose for the input; a name it lacks, such as one
-  from an included definition, takes the style most definitions give that name.
+- The reference names an `itemData` without its definition, and included definitions may give the same name another
+  style. Qutepart's style counts as matching when the name has it in the definition Qutepart chose or in one that
+  definition includes, transitively. A name none of them has takes the style most definitions give it.
+  - This also passes a wrong style that an included definition gives the same name. A definition that includes
+    Markdown, directly or not, includes over 150 others. C, C++, Java and JavaScript are such definitions.
 - An input whose definition fails to load counts as plain text, which is how `CodeEditorWidget` shows it. The summary
   lists these inputs.
 - Both sets lack two kinds of definitions, and an input that needs one gets no language:
@@ -129,8 +132,8 @@ work directory, which must be the KDE commit the definitions were vendored from.
 
 | Set | Characters | Raw mismatch | Visible mismatch | Files under 1% / 1-5% / 5-20% / over 20% | Stalls |
 |---|---|---|---|---|---|
-| `bundled` | 1,295,271 | 2.4% | 2.3% | 277 / 29 / 19 / 6 | none |
-| `kde` | 1,295,271 | 2.3% | 2.2% | 281 / 28 / 16 / 6 | none |
+| `bundled` | 1,295,271 | 1.9% | 1.9% | 303 / 15 / 9 / 4 | none |
+| `kde` | 1,295,271 | 1.8% | 1.8% | 307 / 14 / 6 / 4 | none |
 
 Measured with KDE syntax-highlighting at commit `a418fce`, which the vendored definitions also come from, the vendored
 Qutepart with the local changes in `LOCAL_CHANGES.md`, debug builds with Qt 6.12.1 and MSVC. Of the 334 inputs, both
@@ -140,5 +143,6 @@ The `bundled` set differs from the `kde` set only in 4 inputs that the patched C
 `highlight.cpp`, `systemc.c`, `highlight.y`, `highlight.lex`. The differences are the patch's intent, such as `const`
 as a keyword and function calls as functions.
 
-The inputs with the most visible mismatch: `test.smali` 48%, `test.clist` 36%, `test-kateconfig` 32%, `todo.txt` 32%,
-`klipper.gcode` 22%, `test.toit` 21%, `vmod.vcc` 16%, `test.mml` 16%, `test.yara` 15%, `example.rmd` 13%.
+The inputs with the most visible mismatch: `test.smali` 48%, `test.clist` 36%, `todo.txt` 32%, `test.toit` 21%,
+`test.yara` 15%, `highlight.raku` 11%, `test.sequenceDiagram.mmd` 10%, `test.json.witherror` 9%, `highlight.mup` 7%,
+`gitolite.conf` 6%.

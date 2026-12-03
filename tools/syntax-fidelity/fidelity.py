@@ -401,6 +401,34 @@ def default_styles_by_item(syntax_dir):
     return per_file, any_file
 
 
+def included_definitions(syntax_dir):
+    """Per definition file, the files it includes rules or contexts from ("...##Language"), itself among them,
+    transitively."""
+    header = re.compile(r'<language\b([^>]*)>')
+    reference = re.compile(r'##([^"<!]+?)(?=["<!])')
+    # Not a reference: a keyword list takes only the words, and a keyword rule styles them with its own definition's item
+    keyword_list_include = re.compile(r'<include>.*?</include>', re.DOTALL)
+    file_of_language, referenced = {}, {}
+    for path in sorted(syntax_dir.glob('*.xml')):
+        text = path.read_text(encoding='utf-8', errors='replace')
+        match = header.search(text)
+        if match:
+            file_of_language[xml_attributes(match.group(1)).get('name')] = path.name
+        referenced[path.name] = {html.unescape(name) for name in reference.findall(keyword_list_include.sub('', text))}
+
+    closure = {}
+    for file in referenced:
+        seen, pending = {file}, [file]
+        while pending:
+            for language in referenced.get(pending.pop(), ()):
+                included = file_of_language.get(language)
+                if included and included not in seen:
+                    seen.add(included)
+                    pending.append(included)
+        closure[file] = seen
+    return closure
+
+
 def read_reference(path):
     """Lines of (itemData name, text) tokens; None if the file does not parse."""
     lines, start_tag = [], re.compile(r'<([^>]*)>')
@@ -452,15 +480,24 @@ class Scorer:
         if not syntax_dir.is_dir():
             fail('scoring maps KDE\'s itemData names through the kde set: run the stage command first')
         self.per_file, self.any_file = default_styles_by_item(syntax_dir)
+        self.included = included_definitions(syntax_dir)
         self.input_dir, self.reference_dir = kde_test_dirs(kde)
 
     def style_of_item(self, language, name):
+        """The style a reference item name stands for: as the chosen definition defines it, else as most do."""
         if name == 'dsNormal':
             return 'Normal'
         own = self.per_file.get(language, {})
         if name in own:
             return own[name]
         return self.any_file[name].most_common(1)[0][0] if name in self.any_file else '?'
+
+    def styles_of_item(self, language, name):
+        """Every style a reference item name can stand for: the reference names an item without its definition, which
+        may be the chosen one or any it includes."""
+        styles = {self.per_file[file][name] for file in self.included.get(language, {language})
+                  if name in self.per_file.get(file, {})}
+        return styles or {self.style_of_item(language, name)}
 
     def why_not_comparable(self, name, language):
         """None if the input can be compared."""
@@ -481,10 +518,16 @@ class Scorer:
 
         def lines():
             for index, tokens in enumerate(reference):
+                qutepart_styles = expand_runs(qutepart_lines[index]) if index < len(qutepart_lines) else []
                 reference_styles = []
                 for item, text in tokens:
-                    reference_styles += [self.style_of_item(language, item)] * utf16_length(text)
-                qutepart_styles = expand_runs(qutepart_lines[index]) if index < len(qutepart_lines) else []
+                    # Qutepart's style counts as expected when the item name can stand for it
+                    candidates = {'Normal'} if item == 'dsNormal' else self.styles_of_item(language, item)
+                    representative = self.style_of_item(language, item)
+                    for _ in range(utf16_length(text)):
+                        position = len(reference_styles)
+                        actual = qutepart_styles[position] if position < len(qutepart_styles) else None
+                        reference_styles.append(actual if actual in candidates else representative)
                 text = source[index] if index < len(source) else ''
                 units = [char for char in text for _ in range(utf16_length(char))]
                 if len(reference_styles) != len(qutepart_styles) or len(units) != len(reference_styles):
