@@ -1,6 +1,12 @@
 # code-editor
 
-`CodeEditorWidget` (`src/codeeditorwidget.h`): a Qt plain-text editor with line numbers and syntax highlighting, in colors derived from the application palette (qtutils' `theme/csyntaxpalette.h`). Depends on `qtutils` and `cpp-template-utils`.
+A Qt text editor with syntax highlighting, in colors derived from the application palette (qtutils' `theme/csyntaxpalette.h`). Depends on `qtutils` and `cpp-template-utils`.
+
+| Header | |
+|---|---|
+| `src/textfileeditor.h` | `TextFileEditor`: the complete editor of one file, a widget for the host to put in its window and menus. The find bar, the status line, saving and reopening with another encoding, line endings, reloading a file changed on disk, the unsaved changes prompt |
+| `src/codeeditorwidget.h` | `CodeEditorWidget`: the text widget, with line numbers, highlighting and indentation; also usable read-only, as a viewer |
+| `src/textfileformat.h` | A file's bytes to text and back, reproducing its encoding, byte order mark and line endings; the encodings the menus offer. No widgets |
 
 ## Build
 
@@ -8,8 +14,14 @@ Two qmake static libraries; a consumer links both:
 
 | Project | Library |
 |---|---|
-| `code-editor.pro` | `code_editor`: `CodeEditorWidget` |
+| `code-editor.pro` | `code_editor`: everything in `src/` |
 | `ksyntaxhighlighting/ksyntaxhighlighting.pro` | `ksyntaxhighlighting`: the vendored KDE syntax-highlighting library and definitions, compiled with warnings off |
+
+## Encodings
+
+The encoding menus list a fixed set of encodings, less those the Qt build cannot convert: Qt converts the non-Unicode
+ones through ICU, which a build may leave out. Detecting a non-Unicode encoding is the caller's: `TextFileEditor::open()`
+takes it, and without one asks the user for text that is not UTF-8.
 
 ## Highlighting
 

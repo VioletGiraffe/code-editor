@@ -24,9 +24,13 @@ INCLUDEPATH += \
 HEADERS += \
 	src/codeeditorwidget.h \
 	src/palettesyntaxhighlighter.h \
-	src/syntaxdefinitionlookup.h
+	src/syntaxdefinitionlookup.h \
+	src/textfileeditor.h \
+	src/textfileformat.h
 
 SOURCES += \
 	src/codeeditorwidget.cpp \
 	src/palettesyntaxhighlighter.cpp \
-	src/syntaxdefinitionlookup.cpp
+	src/syntaxdefinitionlookup.cpp \
+	src/textfileeditor.cpp \
+	src/textfileformat.cpp
