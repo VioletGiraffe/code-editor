@@ -4,7 +4,7 @@ A Qt text editor with syntax highlighting, in colors derived from the applicatio
 
 | Header | |
 |---|---|
-| `src/textfileeditor.h` | `TextFileEditor`: the complete editor of one file, a widget for the host to put in its window and menus. The find bar, the status line, saving and reopening with another encoding, line endings, reloading a file changed on disk, the unsaved changes prompt |
+| `src/textfileeditor.h` | `TextFileEditor`: the complete editor of one file, a widget for the host to put in its window and menus. The find bar, the status line, saving and reopening with another encoding, line endings, reloading a file changed on disk, the unsaved changes prompt. Its window icon is `resources/editor-icon.svg` unless the application sets another |
 | `src/codeeditorwidget.h` | `CodeEditorWidget`: the text widget, with line numbers, highlighting and indentation; also usable read-only, as a viewer |
 | `src/textfileformat.h` | A file's bytes to text and back, reproducing its encoding, byte order mark and line endings; the encodings the menus offer. No widgets |
 
@@ -37,6 +37,8 @@ takes it, and without one asks the user for text that is not UTF-8.
 
 [`tools/syntax-definitions`](tools/syntax-definitions/README.md) refreshes the vendored library and definitions from a KDE
 checkout, checks that the vendored build reproduces KDE's reference output, and tests code-editor's own definitions.
+
+`tools/editor-icon/generate_editor_icon.py` writes `resources/editor-icon.svg`. Edit the script, not the SVG.
 
 ## Credits
 

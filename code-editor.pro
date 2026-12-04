@@ -14,6 +14,7 @@ Debug:OUTPUT_DIR=debug
 DESTDIR = ../bin/$${OUTPUT_DIR}
 OBJECTS_DIR = ../build/$${OUTPUT_DIR}/$${TARGET}
 MOC_DIR     = ../build/$${OUTPUT_DIR}/$${TARGET}
+RCC_DIR     = ../build/$${OUTPUT_DIR}/$${TARGET}
 
 INCLUDEPATH += \
 	$$PWD/src \
@@ -34,3 +35,5 @@ SOURCES += \
 	src/syntaxdefinitionlookup.cpp \
 	src/textfileeditor.cpp \
 	src/textfileformat.cpp
+
+RESOURCES += resources/code_editor_resources.qrc

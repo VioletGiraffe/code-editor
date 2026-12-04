@@ -1,0 +1,5 @@
+<RCC>
+	<qresource prefix="/code-editor">
+		<file>editor-icon.svg</file>
+	</qresource>
+</RCC>

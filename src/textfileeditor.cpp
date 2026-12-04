@@ -17,6 +17,7 @@ DISABLE_COMPILER_WARNINGS
 #include <QFileSystemWatcher>
 #include <QFrame>
 #include <QHBoxLayout>
+#include <QIcon>
 #include <QInputDialog>
 #include <QKeySequence>
 #include <QLabel>
@@ -134,9 +135,25 @@ void checkMatchingEncodings(const QMenu& menu, const TextFileFormat& format)
 
 } // namespace
 
+// Outside any namespace: Q_INIT_RESOURCE declares the registration function in the scope it is used in
+static void registerResources()
+{
+	Q_INIT_RESOURCE(code_editor_resources);
+}
+
+static QString g_iconFile; // empty: the default icon
+
+void TextFileEditor::setIconFile(const QString& path)
+{
+	g_iconFile = path;
+}
+
 TextFileEditor::TextFileEditor(const QString& findSettingsKey, QWidget* parent) :
 	QWidget{ parent }
 {
+	registerResources();
+	setWindowIcon(QIcon{ g_iconFile.isEmpty() ? QStringLiteral(":/code-editor/editor-icon.svg") : g_iconFile });
+
 	_editor = new CodeEditorWidget;
 	setFocusProxy(_editor);
 

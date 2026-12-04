@@ -54,6 +54,10 @@ public:
 	bool save();
 	// Asks whether to save unsaved changes. False where the user cancels or the save fails: the host must not close.
 	[[nodiscard]] bool resolveUnsavedChanges();
+	// The icon file a window hosting an editor shows: an SVG in code-editor's resources unless the application sets another.
+	// Editors created afterwards put it on themselves with setWindowIcon(); empty restores the default.
+	static void setIconFile(const QString& path);
+
 	// Must precede moving or renaming a folder above the file's folder: on Windows, the watch holds the file's folder open, which blocks that.
 	// The next save, reload or reopen watches the file again.
 	void stopWatchingFile();
