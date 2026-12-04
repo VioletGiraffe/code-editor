@@ -28,7 +28,8 @@ class QPushButton;
 // changes made to the file on disk.
 //   A change on disk reloads the file, keeping the cursor; with unsaved changes, a bar above the text offers to reload instead.
 //   The host puts the actions in its menus: the find shortcuts only fire from a visible widget, see CFindBar.
-//   The host calls resolveUnsavedChanges() before it closes, and sets the font and the tab width.
+//   The host calls resolveUnsavedChanges() before it closes, and sets the font; the tab width is 4 unless the host sets it.
+//   Focusing the widget focuses the text.
 class TextFileEditor final : public QWidget
 {
 	Q_OBJECT
@@ -53,6 +54,9 @@ public:
 	bool save();
 	// Asks whether to save unsaved changes. False where the user cancels or the save fails: the host must not close.
 	[[nodiscard]] bool resolveUnsavedChanges();
+	// Must precede moving or renaming a folder above the file's folder: on Windows, the watch holds the file's folder open, which blocks that.
+	// The next save, reload or reopen watches the file again.
+	void stopWatchingFile();
 
 	void setEditorFont(const QFont& font);
 	void setTabWidth(int characters);
@@ -111,4 +115,5 @@ private:
 	QString _openedEncoding; // as open() or Reopen with Encoding was given it: reloading decodes the same way
 	TextFileFormat _format;
 	QByteArray _diskHash; // of the bytes last read or written; empty while the file does not exist
+	bool _watchingFile = false; // false after stopWatchingFile(), which a change signal already queued must not undo
 };

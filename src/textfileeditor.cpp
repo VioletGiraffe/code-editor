@@ -138,6 +138,7 @@ TextFileEditor::TextFileEditor(const QString& findSettingsKey, QWidget* parent) 
 	QWidget{ parent }
 {
 	_editor = new CodeEditorWidget;
+	setFocusProxy(_editor);
 
 	_findBar = new CFindBar{ CFindBar::Keys{ .find = QKeySequence::Find, .findNext = QKeySequence::FindNext, .findPrevious = QKeySequence::FindPrevious },
 		findSettingsKey };
@@ -220,7 +221,6 @@ bool TextFileEditor::open(const QString& path, QWidget* dialogParent, const QStr
 	_openedEncoding = usedEncoding;
 	_mimeType = QMimeDatabase{}.mimeTypeForFileNameAndData(path, bytes->value_or(QByteArray{})).name();
 	showDecodedText(std::move(*decoded), *bytes ? &**bytes : nullptr, false);
-	watchFile();
 	return true;
 }
 
@@ -379,6 +379,7 @@ void TextFileEditor::showDecodedText(DecodedTextFile decoded, const QByteArray* 
 	}
 
 	_diskChangeBar->hide();
+	watchFile();
 	updateStatus();
 }
 
@@ -468,12 +469,19 @@ void TextFileEditor::goToLine()
 	_editor->setFocus();
 }
 
-void TextFileEditor::watchFile()
+void TextFileEditor::stopWatchingFile()
 {
-	// Watched anew after every write and change: the watcher drops a file that is deleted or replaced.
-	// The directory instead while the file does not exist: a file created there is the one edited.
+	_watchingFile = false;
 	if (const QStringList watched = _watcher->files() + _watcher->directories(); !watched.isEmpty())
 		_watcher->removePaths(watched);
+}
+
+void TextFileEditor::watchFile()
+{
+	// Watched anew after every read, write and change: the watcher drops a file that is deleted or replaced.
+	// The directory instead while the file does not exist: a file created there is the one edited.
+	stopWatchingFile();
+	_watchingFile = true;
 	const QFileInfo file{ _path };
 	if (file.exists())
 		_watcher->addPath(_path);
@@ -483,6 +491,9 @@ void TextFileEditor::watchFile()
 
 void TextFileEditor::onFileChanged()
 {
+	if (!_watchingFile)
+		return;
+
 	watchFile();
 
 	const std::expected<std::optional<QByteArray>, QString> bytes = readFile(_path);
