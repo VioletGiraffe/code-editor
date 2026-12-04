@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Refreshes the vendored KDE syntax-highlighting library and definitions from a KDE checkout, and checks that the vendored
-build reproduces KDE's reference output for KDE's test inputs. README.md beside this script explains the commands."""
+"""Refreshes the vendored KDE syntax-highlighting library and definitions from a KDE checkout, checks that the vendored
+build reproduces KDE's reference output for KDE's test inputs, and tests code-editor's own definitions. README.md beside
+this script explains the commands."""
 
 import argparse
 import difflib
@@ -11,6 +12,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from xml.etree import ElementTree
 
 TOOL_DIR = Path(__file__).resolve().parent
 HARNESS_PRO = TOOL_DIR / 'harness' / 'harness.pro'
@@ -23,6 +25,10 @@ VENDORED_DATA_DIR = VENDORED_DIR / 'data'
 LOCAL_SYNTAX_PATCH = VENDORED_DIR / 'local-syntax.patch'
 # Library sources left out of the vendored copy: the HTML and ANSI exporters, and the definition downloader, which needs Qt Network
 LIBRARY_SOURCES_LEFT_OUT = ('ansihighlighter', 'htmlhighlighter', 'definitiondownloader')
+# code-editor's own definitions, vendored with KDE's; tests/ holds their inputs and reference output
+OWN_DEFINITIONS_DIR = CODE_EDITOR_DIR / 'syntax'
+OWN_TEST_INPUT_DIR = OWN_DEFINITIONS_DIR / 'tests' / 'input'
+OWN_TEST_REFERENCE_DIR = OWN_DEFINITIONS_DIR / 'tests' / 'reference'
 
 # KDE generates these definitions at build time from other definitions: mirrors data/CMakeLists.txt of the checkout
 # (generator, source definition, generated definition)
@@ -48,8 +54,13 @@ def kde_syntax_set_dir(work):
 
 
 def patched_syntax_dir(work):
-    """The vendored definitions before compression: the staged ones with local-syntax.patch applied."""
+    """The staged definitions with local-syntax.patch applied."""
     return work / 'patched' / 'syntax'
+
+
+def vendored_syntax_dir(work):
+    """The vendored definitions before compression: see assemble_vendored_set()."""
+    return work / 'vendored' / 'syntax'
 
 
 def harness_executable(work, set_name):
@@ -160,7 +171,7 @@ def vendor(kde, work, qt):
             fail(f'{LOCAL_SYNTAX_PATCH.name} does not apply to the new definitions: redo the local edits listed in LOCAL_CHANGES.md '
                  f'by hand in {patched}, then run save-patch')
 
-    count = compress_definitions(kde, work, qt, patched, VENDORED_DATA_DIR)
+    count = compress_definitions(kde, work, qt, assemble_vendored_set(work), VENDORED_DATA_DIR)
     commit = (kde_syntax_set_dir(work) / 'KDE_COMMIT').read_text(encoding='utf-8')
     print(f'vendored the library and {count} definitions of KDE syntax-highlighting {commit} into {VENDORED_DIR}')
 
@@ -192,8 +203,75 @@ def save_patch(kde, work, qt):
         # git apply rejects an empty patch
         LOCAL_SYNTAX_PATCH.unlink(missing_ok=True)
         print(f'no definition differs from KDE: removed {LOCAL_SYNTAX_PATCH}')
-    count = compress_definitions(kde, work, qt, patched, VENDORED_DATA_DIR)
-    print(f'vendored the {count} patched definitions into {VENDORED_DATA_DIR}')
+    count = compress_definitions(kde, work, qt, assemble_vendored_set(work), VENDORED_DATA_DIR)
+    print(f'vendored {count} definitions into {VENDORED_DATA_DIR}')
+
+
+def license_statements(path, language):
+    """A definition's license attribute and the SPDX-License-Identifier lines before its <language> element."""
+    text = path.read_text(encoding='utf-8')
+    prologue = text[:text.find('<language')]
+    identifiers = [identifier.removesuffix('-->').strip() for identifier in re.findall(r'SPDX-License-Identifier:(.*)', prologue)]
+    return [language.get('license', ''), *identifiers]
+
+
+def is_gpl_only(license_statement):
+    """Whether a license statement names the GPL, not the LGPL, and no other license: "GPL,BSD" offers BSD, while
+    "GPL-2.0-or-later" offers only the GPL. A license not named here does not count as an alternative."""
+    if not re.search(r'(?<!L)GPL', license_statement, re.IGNORECASE):
+        return False
+    # Not after a letter, so that "Smith" holds no MIT; "GPL_OR_BSD" still offers BSD
+    return not re.search(r'(?<![A-Za-z])(?:LGPL|MIT|BSD|Apache|MPL|zlib|ISC|WTFPL|Artistic|CC0|Public Domain|Unlicense|X11|Expat)',
+                         license_statement, re.IGNORECASE)
+
+
+def referenced_languages(language):
+    """The languages a definition switches to, includes rules from or includes keywords from: what follows ## in a context
+    reference, each part of a chain such as #pop!Context##Language, and in a keyword list's <include>."""
+    references = [value for element in language.iter() for name, value in element.attrib.items()
+                  if name in ('context', 'fallthroughContext', 'lineEndContext', 'lineEmptyContext')]
+    references += [element.text or '' for element in language.iter('include')]
+    return {part.split('##', 1)[1] for reference in references for part in reference.split('!') if '##' in part}
+
+
+def assemble_vendored_set(work):
+    """Writes the vendored definitions before compression: the patched ones except those licensed under the GPL alone, which
+    an Apache-2.0 application cannot ship, plus code-editor's own. Fails when an own definition defines a language a KDE one
+    still defines, or when a definition references a language the set lacks."""
+    out = vendored_syntax_dir(work)
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+
+    own_languages = {}
+    for path in OWN_DEFINITIONS_DIR.glob('*.xml'):
+        name = ElementTree.parse(path).getroot().get('name')
+        if name in own_languages:
+            fail(f'{own_languages[name]} and {path} both define {name}')
+        own_languages[name] = path
+    left_out = []
+    for path in patched_syntax_dir(work).glob('*.xml'):
+        language = ElementTree.parse(path).getroot()
+        if any(is_gpl_only(statement) for statement in license_statements(path, language)):
+            left_out.append(path.name)
+            continue
+        if language.get('name') in own_languages:
+            fail(f'{own_languages[language.get("name")]} and KDE\'s {path.name} both define {language.get("name")}: keep one of them')
+        shutil.copy2(path, out)
+    for path in own_languages.values():
+        if (out / path.name).exists():
+            fail(f'{path} has the file name of KDE\'s {path.name}, which defines another language')
+        shutil.copy2(path, out)
+
+    languages = {path.name: ElementTree.parse(path).getroot() for path in out.glob('*.xml')}
+    defined = {language.get('name') for language in languages.values()}
+    unresolved = sorted(f'{name}: {referenced}' for name, language in languages.items()
+                        for referenced in referenced_languages(language) - defined)
+    if unresolved:
+        fail('definitions reference languages the vendored set lacks; local-syntax.patch removes such references:\n  ' +
+             '\n  '.join(unresolved))
+    print(f'left out {len(left_out)} definitions licensed under the GPL alone: {", ".join(sorted(left_out))}')
+    return out
 
 
 # ---- build ----------------------------------------------------------------------------------------------------------
@@ -354,6 +432,44 @@ def diff(set_name, work, kde, name, count):
         print(f'{name}: identical to the reference')
 
 
+def check_own(work, qt, update):
+    """Highlights the test inputs of code-editor's own definitions with the bundled set and compares the output with their
+    reference output, or with update, makes the output the reference."""
+    executable = built_harness(work, 'bundled')
+    out = work / 'output-own'
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    process = subprocess.run([str(executable), str(OWN_TEST_INPUT_DIR), str(out)], capture_output=True, text=True, encoding='utf-8',
+                             errors='replace', env=run_environment(qt))
+    if process.returncode != 0:
+        fail(f'the harness failed with exit code {process.returncode}: {process.stderr.strip()}')
+    if process.stderr.strip():
+        print(f'library warnings:\n{process.stderr.strip()}')
+
+    definitions = dict(line.split('\t', 1) for line in process.stdout.splitlines())
+    without_definition = sorted(name for name, definition in definitions.items() if definition == '-')
+    if without_definition:
+        fail(f'no definition highlights {", ".join(without_definition)}: give the input a known extension or a .syntax file')
+    if update:
+        shutil.rmtree(OWN_TEST_REFERENCE_DIR, ignore_errors=True)
+        shutil.copytree(out, OWN_TEST_REFERENCE_DIR)
+        print(f'wrote the reference output of {len(definitions)} inputs into {OWN_TEST_REFERENCE_DIR}')
+        return
+    differing = []
+    for name in sorted(definitions):
+        output, reference = ((directory / f'{name}.ref').read_bytes() if (directory / f'{name}.ref').exists() else None
+                             for directory in (out, OWN_TEST_REFERENCE_DIR))
+        if output != reference:
+            differing.append(name)
+    if differing:
+        fail(f'differing from the reference: {", ".join(differing)}; the output is in {out}')
+    orphans = sorted({path.name for path in OWN_TEST_REFERENCE_DIR.glob('*.ref')} - {f'{name}.ref' for name in definitions})
+    if orphans:
+        fail(f'references without an input: {", ".join(orphans)}; run check-own --update')
+    print(f'own definitions: {len(definitions)} inputs identical to the reference')
+
+
 # ---- compression: KDE's definition data, as KDE's build makes it ------------------------------------------------------
 
 def build_indexer(kde, work, qt):
@@ -422,10 +538,15 @@ def main():
     diff_command.add_argument('file', help='input file name, as in autotests/input')
     diff_command.add_argument('--lines', type=int, default=3, help='how many differing lines to print')
     command('vendor', 'replace the vendored library and definitions with the checkout\'s: the definitions with '
-                      'local-syntax.patch applied, compressed and indexed', needs_qt=True)
+                      'local-syntax.patch applied, without those licensed under the GPL alone, plus code-editor\'s own, '
+                      'compressed and indexed', needs_qt=True)
     command('save-patch', 'write local-syntax.patch from how the patched definitions differ from the staged ones, and vendor '
-                          'the patched definitions', needs_qt=True)
-    command('all', 'stage, then build, run and compare both sets', needs_qt=True) \
+                          'the patched definitions, without those licensed under the GPL alone, plus code-editor\'s own',
+            needs_qt=True)
+    command('check-own', 'compare the bundled set\'s output for the test inputs of code-editor\'s own definitions with their '
+                         'reference output', needs_kde=False, needs_qt=True) \
+        .add_argument('--update', action='store_true', help='make the output the reference')
+    command('all', 'stage, then build, run and compare both sets, and check code-editor\'s own definitions', needs_qt=True) \
         .add_argument('--release', action='store_true', help='build optimized; the default is debug')
 
     args = parser.parse_args()
@@ -447,12 +568,15 @@ def main():
         compare(args.set, work, kde)
     elif args.command == 'diff':
         diff(args.set, work, kde, args.file, args.lines)
+    elif args.command == 'check-own':
+        check_own(work, args.qt, args.update)
     elif args.command == 'all':
         stage(kde, work, args.qt)
         for set_name in SETS:
             build(set_name, work, args.qt, args.release)
             run(set_name, work, kde, args.qt)
             compare(set_name, work, kde)
+        check_own(work, args.qt, False)
 
 
 if __name__ == '__main__':

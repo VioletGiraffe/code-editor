@@ -1,0 +1,22 @@
+.\" A comment line. TODO: an alert
+.ds Ve 1.0
+.nr PS 11
+.de Hd
+.  ft B
+\\$1
+.  ft
+..
+.ig
+Ignored text, up to the dot-dot line.
+..
+.sp 2v
+.ti +0.5i
+Text with \fBbold\fP, \f(CWconstant width\fR and \f[I]italic\f[] fonts,
+a size \s+2bigger\s0, a string \*(Ve, a register \n[PS], \(em dashes,
+a glyph \[bu] and \C'rq', a motion \h'1i', a width \w'text'
+and an escaped backslash \e. \" trailing comment
+.tm "quoted ""argument"" with \fIescape\fP"
+'br
+.
+.tm "unclosed quote
+.sp

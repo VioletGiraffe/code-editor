@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language>
+<!--
+    SPDX-License-Identifier: MIT
+
+    roff typesetting input as groff reads it: https://www.gnu.org/software/groff/manual/
+    Troff Mandoc includes the Normal, Arguments, Escapes and Comment contexts.
+-->
+<language name="Roff" section="Markup" version="1" kateversion="5.79"
+          extensions="*.roff;*.tr;*.ms;*.me;*.mom;*.tmac" mimetype="text/troff;application/x-troff" license="MIT">
+  <highlighting>
+    <contexts>
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <!-- A control line starts with . or ' -->
+        <RegExpr attribute="Comment" context="Comment" String="^[.'][ \t]*\\[&quot;#]" column="0"/>
+        <RegExpr attribute="Request" context="Ignored" String="^[.'][ \t]*ig(?=\s|$)" column="0" beginRegion="Ignored"/>
+        <RegExpr attribute="Request" context="Macro Definition" String="^[.'][ \t]*(?:de|de1|dei|am|am1|ami)(?=\s|$)" column="0" beginRegion="Macro"/>
+        <RegExpr attribute="Request" String="^\.\.(?=\s*$)" column="0" endRegion="Macro"/>
+        <RegExpr attribute="Request" context="Arguments" String="^[.'][ \t]*[^\s\\]+" column="0"/>
+        <RegExpr attribute="Request" String="^[.'][ \t]*$" column="0"/>
+        <IncludeRules context="Escapes"/>
+      </context>
+
+      <context name="Arguments" attribute="Normal Text" lineEndContext="#pop">
+        <LineContinue attribute="Escape"/>
+        <DetectChar attribute="String" context="Quoted Argument" char="&quot;"/>
+        <IncludeRules context="Escapes"/>
+      </context>
+
+      <!-- "" inside a quoted argument is a quote character -->
+      <!-- The closing quote is optional: the line end ends the argument, and the control line -->
+      <context name="Quoted Argument" attribute="String" lineEndContext="#pop#pop">
+        <Detect2Chars attribute="Escape" char="&quot;" char1="&quot;"/>
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+        <IncludeRules context="Escapes"/>
+      </context>
+
+      <context name="Macro Definition" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces/>
+        <RegExpr attribute="Macro Name" context="#pop!Arguments" String="[^\s\\]+"/>
+      </context>
+
+      <!-- .ig: everything up to a line holding only .. -->
+      <context name="Ignored" attribute="Comment" lineEndContext="#stay">
+        <RegExpr attribute="Request" context="#pop" String="^\.\.(?=\s*$)" column="0" endRegion="Ignored"/>
+      </context>
+
+      <context name="Escapes" attribute="Normal Text" lineEndContext="#stay">
+        <!-- Not a context: the line end would pop it alone, and leave an enclosing context open -->
+        <RegExpr attribute="Comment" String="\\[&quot;#].*$"/>
+        <!-- Fonts, sizes and colors: \fB, \f(CW, \f[I], \s+2, \s(10, \m[red] -->
+        <RegExpr attribute="Font" String="\\(?:[fFmM](?:\[[^\]]*\]|\(..|.)|s(?:\[[^\]]*\]|[+-]?\([0-9]{2}|\([+-]?[0-9]{2}|[+-]?[0-9]|'[^']*'))"/>
+        <!-- Strings, registers and macro arguments: \*x, \*(xx, \*[name], \n+x, \$1, \$* -->
+        <RegExpr attribute="Interpolation" String="\\(?:\*|n[+-]?|[gkYV])(?:\[[^\]]*\]|\(..|.)|\\\$(?:[0-9*@^]|\(..|\[[^\]]*\])"/>
+        <!-- Special characters: \(em, \[bu], \C'name' -->
+        <RegExpr attribute="Special Character" String="\\(?:\(..|\[[^\]]*\]|C'[^']*')"/>
+        <!-- Escapes with a delimited argument: \h'1i', \w'text', \D'l 1i 0' -->
+        <RegExpr attribute="Escape" String="\\(?:[ABbDhHlLNoRSvwXxZ]'[^']*'|.)?"/>
+      </context>
+
+      <context name="Comment" attribute="Comment" lineEndContext="#pop">
+        <DetectSpaces/>
+        <IncludeRules context="##Comments"/>
+      </context>
+    </contexts>
+
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal"/>
+      <itemData name="Request" defStyleNum="dsKeyword" spellChecking="false"/>
+      <itemData name="Macro Name" defStyleNum="dsFunction" spellChecking="false"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Escape" defStyleNum="dsSpecialChar" spellChecking="false"/>
+      <itemData name="Font" defStyleNum="dsAttribute" spellChecking="false"/>
+      <itemData name="Interpolation" defStyleNum="dsVariable" spellChecking="false"/>
+      <itemData name="Special Character" defStyleNum="dsSpecialChar" spellChecking="false"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+    </itemDatas>
+  </highlighting>
+
+  <general>
+    <comments>
+      <comment name="singleLine" start=".\&quot;"/>
+    </comments>
+    <keywords casesensitive="true"/>
+  </general>
+</language>
+<!-- kate: replace-tabs on; tab-width 2; indent-width 2; -->

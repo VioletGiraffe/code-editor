@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language [
+  <!-- Not starting with $, which prefixes an immediate operand -->
+  <!ENTITY symbol "[A-Za-z_.][\w.$]*">
+]>
+<!--
+    SPDX-License-Identifier: MIT
+
+    Assembly for the GNU assembler, in its common syntax: https://sourceware.org/binutils/docs/as/
+    The first word of a statement is its instruction, whatever the mnemonic and the target: no list of an instruction set.
+    Registers are named as in AT&T syntax, with %. .S and .sx files go through the C preprocessor first.
+-->
+<language name="GNU Assembler" section="Assembler" version="1" kateversion="5.79" priority="1"
+          extensions="*.s;*.S;*.sx" mimetype="text/x-asm" license="MIT">
+  <highlighting>
+    <contexts>
+      <!-- The start of a statement: labels, then the instruction or directive -->
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <DetectSpaces/>
+        <RegExpr attribute="Preprocessor" context="Preprocessor"
+                 String="#\s*(?:include|define|undef|if|ifdef|ifndef|elif|else|endif|error|warning|pragma|line)\b" firstNonSpace="true"/>
+        <!-- # starts a comment where it starts no preprocessor directive; // does on AArch64 -->
+        <Detect2Chars attribute="Comment" context="Block Comment" char="/" char1="*" beginRegion="Comment"/>
+        <Detect2Chars attribute="Comment" context="Line Comment" char="/" char1="/"/>
+        <DetectChar attribute="Comment" context="Line Comment" char="#"/>
+        <AnyChar attribute="Symbol" String=";"/>
+        <RegExpr attribute="Label" String="(?:&symbol;|[0-9]+):"/>
+        <RegExpr attribute="Directive" context="Operands" String="\.[A-Za-z_][\w.]*"/>
+        <RegExpr attribute="Instruction" context="Operands" String="[A-Za-z_][\w.]*"/>
+      </context>
+
+      <context name="Operands" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces/>
+        <Detect2Chars attribute="Comment" context="Block Comment" char="/" char1="*" beginRegion="Comment"/>
+        <Detect2Chars attribute="Comment" context="#pop!Line Comment" char="/" char1="/"/>
+        <!-- # before a number or a relocation is an immediate operand, as on ARM: #16, #-4, #:lo12:symbol -->
+        <RegExpr attribute="Symbol" String="#(?=[-+]?[0-9]|:)"/>
+        <DetectChar attribute="Comment" context="#pop!Line Comment" char="#"/>
+        <!-- A statement ends at a semicolon -->
+        <AnyChar attribute="Symbol" context="#pop" String=";"/>
+        <DetectChar attribute="String" context="String" char="&quot;"/>
+        <RegExpr attribute="Char" String="'(?:\\.|[^\\])"/>
+        <RegExpr attribute="Register" String="%[A-Za-z][\w.]*"/>
+        <!-- References to local labels: 1f is the next 1:, 1b the previous one -->
+        <RegExpr attribute="Label" String="\b[0-9]+[fb]\b"/>
+        <RegExpr attribute="Float" String="\b0[fFdDeE][+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"/>
+        <RegExpr attribute="Base-N Integer" String="\b(?:0[xX][0-9A-Fa-f]+|0[bB][01]+|0[0-7]+)\b"/>
+        <RegExpr attribute="Decimal" String="\b[0-9]+\b"/>
+        <!-- Relocation specifiers belong to their symbol: foo@PLT, bar@GOTPCREL -->
+        <RegExpr attribute="Normal Text" String="&symbol;(?:@[A-Za-z]\w*)?"/>
+        <AnyChar attribute="Symbol" String="$+-*/%&amp;|^~!&lt;&gt;=()[],:@#{}"/>
+      </context>
+
+      <!-- An unclosed string ends with its line, and so do the operands -->
+      <context name="String" attribute="String" lineEndContext="#pop#pop">
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+        <RegExpr attribute="Escape" String="\\(?:[0-7]{1,3}|x[0-9A-Fa-f]+|.)"/>
+      </context>
+
+      <context name="Preprocessor" attribute="Preprocessor" lineEndContext="#pop">
+        <LineContinue attribute="Preprocessor"/>
+        <Detect2Chars attribute="Comment" context="Block Comment" char="/" char1="*" beginRegion="Comment"/>
+      </context>
+
+      <context name="Line Comment" attribute="Comment" lineEndContext="#pop">
+        <DetectSpaces/>
+        <IncludeRules context="##Comments"/>
+      </context>
+
+      <context name="Block Comment" attribute="Comment" lineEndContext="#stay">
+        <DetectSpaces/>
+        <Detect2Chars attribute="Comment" context="#pop" char="*" char1="/" endRegion="Comment"/>
+        <IncludeRules context="##Comments"/>
+      </context>
+    </contexts>
+
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal" spellChecking="false"/>
+      <itemData name="Instruction" defStyleNum="dsKeyword" spellChecking="false"/>
+      <itemData name="Directive" defStyleNum="dsPreprocessor" spellChecking="false"/>
+      <itemData name="Preprocessor" defStyleNum="dsPreprocessor" spellChecking="false"/>
+      <itemData name="Label" defStyleNum="dsFunction" spellChecking="false"/>
+      <itemData name="Register" defStyleNum="dsVariable" spellChecking="false"/>
+      <itemData name="Decimal" defStyleNum="dsDecVal" spellChecking="false"/>
+      <itemData name="Base-N Integer" defStyleNum="dsBaseN" spellChecking="false"/>
+      <itemData name="Float" defStyleNum="dsFloat" spellChecking="false"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Char" defStyleNum="dsChar" spellChecking="false"/>
+      <itemData name="Escape" defStyleNum="dsSpecialChar" spellChecking="false"/>
+      <itemData name="Symbol" defStyleNum="dsOperator" spellChecking="false"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+    </itemDatas>
+  </highlighting>
+
+  <general>
+    <comments>
+      <comment name="singleLine" start="#"/>
+      <comment name="multiLine" start="/*" end="*/" region="Comment"/>
+    </comments>
+    <keywords casesensitive="true"/>
+  </general>
+</language>
+<!-- kate: replace-tabs on; tab-width 2; indent-width 2; -->

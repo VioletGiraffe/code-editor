@@ -1,0 +1,69 @@
+<Directive>//go:build linux && amd64</Directive><br/>
+<Normal Text></Normal Text><br/>
+<Comment>// Package demo exercises the Go definition.</Comment><br/>
+<Keyword>package</Keyword><Normal Text> demo</Normal Text><br/>
+<Normal Text></Normal Text><br/>
+<Keyword>import</Keyword><Normal Text> </Normal Text><Symbol>(</Symbol><br/>
+<Normal Text>	</Normal Text><String>"fmt"</String><br/>
+<Normal Text>	</Normal Text><String>"strings"</String><br/>
+<Symbol>)</Symbol><br/>
+<Normal Text></Normal Text><br/>
+<Comment>/* A block comment</Comment><br/>
+<Comment>   over two lines. </Comment><Alert Level 2>FIXME</Alert Level 2><Comment>: nothing to fix */</Comment><br/>
+<Normal Text></Normal Text><br/>
+<Keyword>type</Keyword><Normal Text> </Normal Text><Type>Pair</Type><Symbol>[</Symbol><Normal Text>K </Normal Text><Type>comparable</Type><Symbol>,</Symbol><Normal Text> V </Normal Text><Type>any</Type><Symbol>]</Symbol><Normal Text> </Normal Text><Keyword>struct</Keyword><Normal Text> </Normal Text><Symbol>{</Symbol><br/>
+<Normal Text>	Key   K      </Normal Text><Raw String>`json:"key"`</Raw String><br/>
+<Normal Text>	Value V</Normal Text><br/>
+<Normal Text>	next  </Normal Text><Symbol>*</Symbol><Normal Text>Pair</Normal Text><Symbol>[</Symbol><Normal Text>K</Normal Text><Symbol>,</Symbol><Normal Text> V</Normal Text><Symbol>]</Symbol><br/>
+<Symbol>}</Symbol><br/>
+<Normal Text></Normal Text><br/>
+<Keyword>type</Keyword><Normal Text> </Normal Text><Symbol>(</Symbol><br/>
+<Normal Text>	ID    </Normal Text><Type>uint64</Type><br/>
+<Normal Text>	Names </Normal Text><Symbol>[]</Symbol><Type>string</Type><br/>
+<Symbol>)</Symbol><br/>
+<Normal Text></Normal Text><br/>
+<Keyword>const</Keyword><Normal Text> </Normal Text><Symbol>(</Symbol><br/>
+<Normal Text>	Small   </Normal Text><Symbol>=</Symbol><Normal Text> </Normal Text><Base-N Integer>0b1010_1010</Base-N Integer><br/>
+<Normal Text>	Octal   </Normal Text><Symbol>=</Symbol><Normal Text> </Normal Text><Base-N Integer>0o755</Base-N Integer><Normal Text> </Normal Text><Symbol>+</Symbol><Normal Text> </Normal Text><Base-N Integer>0755</Base-N Integer><br/>
+<Normal Text>	Hex     </Normal Text><Symbol>=</Symbol><Normal Text> </Normal Text><Base-N Integer>0xFF_FF</Base-N Integer><br/>
+<Normal Text>	HexF    </Normal Text><Symbol>=</Symbol><Normal Text> </Normal Text><Float>0x1.8p-2</Float><br/>
+<Normal Text>	Big     </Normal Text><Symbol>=</Symbol><Normal Text> </Normal Text><Decimal>1_000_000</Decimal><br/>
+<Normal Text>	Ratio   </Normal Text><Symbol>=</Symbol><Normal Text> </Normal Text><Float>3.25e-4</Float><br/>
+<Normal Text>	Imag    </Normal Text><Symbol>=</Symbol><Normal Text> </Normal Text><Float>2.5i</Float><br/>
+<Normal Text>	Leading </Normal Text><Symbol>=</Symbol><Normal Text> </Normal Text><Float>.5</Float><br/>
+<Normal Text>	Bad     </Normal Text><Symbol>=</Symbol><Normal Text> </Normal Text><Decimal>08</Decimal><br/>
+<Symbol>)</Symbol><br/>
+<Normal Text></Normal Text><br/>
+<Keyword>func</Keyword><Normal Text> </Normal Text><Symbol>(</Symbol><Normal Text>p </Normal Text><Symbol>*</Symbol><Normal Text>Pair</Normal Text><Symbol>[</Symbol><Normal Text>K</Normal Text><Symbol>,</Symbol><Normal Text> V</Normal Text><Symbol>])</Symbol><Normal Text> </Normal Text><Function>String</Function><Symbol>()</Symbol><Normal Text> </Normal Text><Type>string</Type><Normal Text> </Normal Text><Symbol>{</Symbol><br/>
+<Normal Text>	</Normal Text><Control Flow>return</Control Flow><Normal Text> fmt</Normal Text><Symbol>.</Symbol><Function>Sprintf</Function><Symbol>(</Symbol><String>"</String><Format>%v</Format><String>=</String><Format>%-8.3f</Format><String> </String><Format>%[1]q</Format><String> </String><Format>%%</Format><String> </String><Format>%d</Format><String>"</String><Symbol>,</Symbol><Normal Text> p</Normal Text><Symbol>.</Symbol><Normal Text>Key</Normal Text><Symbol>,</Symbol><Normal Text> </Normal Text><Float>1.5</Float><Symbol>,</Symbol><Normal Text> </Normal Text><Rune>'x'</Rune><Symbol>)</Symbol><br/>
+<Symbol>}</Symbol><br/>
+<Normal Text></Normal Text><br/>
+<Keyword>func</Keyword><Normal Text> </Normal Text><Function>Map</Function><Symbol>[</Symbol><Normal Text>T</Normal Text><Symbol>,</Symbol><Normal Text> U </Normal Text><Type>any</Type><Symbol>](</Symbol><Normal Text>items </Normal Text><Symbol>[]</Symbol><Normal Text>T</Normal Text><Symbol>,</Symbol><Normal Text> f </Normal Text><Keyword>func</Keyword><Symbol>(</Symbol><Normal Text>T</Normal Text><Symbol>)</Symbol><Normal Text> U</Normal Text><Symbol>)</Symbol><Normal Text> </Normal Text><Symbol>[]</Symbol><Normal Text>U </Normal Text><Symbol>{</Symbol><br/>
+<Normal Text>	result </Normal Text><Symbol>:=</Symbol><Normal Text> </Normal Text><Built-in Function>make</Built-in Function><Symbol>([]</Symbol><Normal Text>U</Normal Text><Symbol>,</Symbol><Normal Text> </Normal Text><Decimal>0</Decimal><Symbol>,</Symbol><Normal Text> </Normal Text><Built-in Function>len</Built-in Function><Symbol>(</Symbol><Normal Text>items</Normal Text><Symbol>))</Symbol><br/>
+<Normal Text>	</Normal Text><Control Flow>for</Control Flow><Normal Text> _</Normal Text><Symbol>,</Symbol><Normal Text> item </Normal Text><Symbol>:=</Symbol><Normal Text> </Normal Text><Control Flow>range</Control Flow><Normal Text> items </Normal Text><Symbol>{</Symbol><br/>
+<Normal Text>		result </Normal Text><Symbol>=</Symbol><Normal Text> </Normal Text><Built-in Function>append</Built-in Function><Symbol>(</Symbol><Normal Text>result</Normal Text><Symbol>,</Symbol><Normal Text> </Normal Text><Function>f</Function><Symbol>(</Symbol><Normal Text>item</Normal Text><Symbol>))</Symbol><br/>
+<Normal Text>	</Normal Text><Symbol>}</Symbol><br/>
+<Normal Text>	</Normal Text><Control Flow>return</Control Flow><Normal Text> result</Normal Text><br/>
+<Symbol>}</Symbol><br/>
+<Normal Text></Normal Text><br/>
+<Keyword>func</Keyword><Normal Text> </Normal Text><Function>main</Function><Symbol>()</Symbol><Normal Text> </Normal Text><Symbol>{</Symbol><br/>
+<Normal Text>	</Normal Text><Control Flow>defer</Control Flow><Normal Text> </Normal Text><Built-in Function>recover</Built-in Function><Symbol>()</Symbol><br/>
+<Normal Text>	</Normal Text><Keyword>var</Keyword><Normal Text> r </Normal Text><Type>rune</Type><Normal Text> </Normal Text><Symbol>=</Symbol><Normal Text> </Normal Text><Rune>'\n'</Rune><br/>
+<Normal Text>	escapes </Normal Text><Symbol>:=</Symbol><Normal Text> </Normal Text><String>"tab</String><Escape>\t</Escape><String>, unicode é, octal </String><Escape>\101</Escape><String>, bad </String><Error>\q</Error><String>"</String><br/>
+<Normal Text>	raw </Normal Text><Symbol>:=</Symbol><Normal Text> </Normal Text><Raw String>`raw \n string</Raw String><br/>
+<Raw String>spanning lines`</Raw String><br/>
+<Normal Text>	</Normal Text><Control Flow>switch</Control Flow><Normal Text> x </Normal Text><Symbol>:=</Symbol><Normal Text> </Normal Text><Keyword>interface</Keyword><Symbol>{}(</Symbol><Normal Text>r</Normal Text><Symbol>).(</Symbol><Keyword>type</Keyword><Symbol>)</Symbol><Normal Text> </Normal Text><Symbol>{</Symbol><br/>
+<Normal Text>	</Normal Text><Control Flow>case</Control Flow><Normal Text> </Normal Text><Type>int</Type><Symbol>:</Symbol><br/>
+<Normal Text>		</Normal Text><Control Flow>goto</Control Flow><Normal Text> done</Normal Text><br/>
+<Normal Text>	</Normal Text><Control Flow>default</Control Flow><Symbol>:</Symbol><br/>
+<Normal Text>		_ </Normal Text><Symbol>=</Symbol><Normal Text> x</Normal Text><br/>
+<Normal Text>	</Normal Text><Symbol>}</Symbol><br/>
+<Normal Text>	</Normal Text><Control Flow>if</Control Flow><Normal Text> strings</Normal Text><Symbol>.</Symbol><Function>HasPrefix</Function><Symbol>(</Symbol><Normal Text>raw</Normal Text><Symbol>,</Symbol><Normal Text> escapes</Normal Text><Symbol>)</Symbol><Normal Text> </Normal Text><Symbol>&&</Symbol><Normal Text> </Normal Text><Constant>iota</Constant><Normal Text> </Normal Text><Symbol>==</Symbol><Normal Text> </Normal Text><Decimal>0</Decimal><Normal Text> </Normal Text><Symbol>||</Symbol><Normal Text> </Normal Text><Constant>nil</Constant><Normal Text> </Normal Text><Symbol>!=</Symbol><Normal Text> </Normal Text><Constant>nil</Constant><Normal Text> </Normal Text><Symbol>{</Symbol><br/>
+<Normal Text>		</Normal Text><Control Flow>fallthrough</Control Flow><br/>
+<Normal Text>	</Normal Text><Symbol>}</Symbol><br/>
+<Normal Text>done</Normal Text><Symbol>:</Symbol><br/>
+<Normal Text>	</Normal Text><Built-in Function>println</Built-in Function><Symbol>(</Symbol><Constant>true</Constant><Symbol>,</Symbol><Normal Text> </Normal Text><Constant>false</Constant><Symbol>,</Symbol><Normal Text> </Normal Text><Function>Map</Function><Symbol>[</Symbol><Type>int</Type><Symbol>,</Symbol><Normal Text> </Normal Text><Type>int</Type><Symbol>](</Symbol><Constant>nil</Constant><Symbol>,</Symbol><Normal Text> </Normal Text><Constant>nil</Constant><Symbol>))</Symbol><br/>
+<Normal Text>	ch </Normal Text><Symbol>:=</Symbol><Normal Text> </Normal Text><Built-in Function>make</Built-in Function><Symbol>(</Symbol><Keyword>chan</Keyword><Normal Text> </Normal Text><Type>int</Type><Symbol>)</Symbol><br/>
+<Normal Text>	</Normal Text><Control Flow>go</Control Flow><Normal Text> </Normal Text><Keyword>func</Keyword><Symbol>()</Symbol><Normal Text> </Normal Text><Symbol>{</Symbol><Normal Text> ch </Normal Text><Symbol><-</Symbol><Normal Text> </Normal Text><Decimal>1</Decimal><Normal Text> </Normal Text><Symbol>}()</Symbol><br/>
+<Normal Text>	</Normal Text><Control Flow>select</Control Flow><Normal Text> </Normal Text><Symbol>{}</Symbol><br/>
+<Symbol>}</Symbol><br/>

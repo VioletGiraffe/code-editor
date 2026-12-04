@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language [
+  <!ENTITY identifier "(?:[\p{L}]|\.(?![0-9]))[\p{L}\p{N}._]*">
+  <!ENTITY escape "\\(?:[nrtbafv\\'&quot;`]|[0-7]{1,3}|x[0-9A-Fa-f]{1,2}|u(?:\{[0-9A-Fa-f]{1,4}\}|[0-9A-Fa-f]{1,4})|U(?:\{[0-9A-Fa-f]{1,8}\}|[0-9A-Fa-f]{1,8}))">
+]>
+<!--
+    SPDX-License-Identifier: MIT
+
+    R, as the R Language Definition describes it: https://cran.r-project.org/doc/manuals/r-release/R-lang.html
+    level0 holds the rules of R code: R documentation and Markdown include it.
+-->
+<!-- kateversion 5.0: R documentation includes level0, and a definition may not include one newer than itself -->
+<language name="R Script" section="Scientific" version="1" kateversion="5.0" indenter="cstyle"
+          extensions="*.r;*.R;*.Rprofile;.Rprofile;Rprofile.site;*.Rhistory;.Rhistory"
+          mimetype="text/x-r;text/x-rsrc;text/x-R" license="MIT">
+  <highlighting>
+    <list name="Control Flow">
+      <item>if</item>
+      <item>else</item>
+      <item>for</item>
+      <item>in</item>
+      <item>while</item>
+      <item>repeat</item>
+      <item>next</item>
+      <item>break</item>
+      <item>return</item>
+    </list>
+    <list name="Constants">
+      <item>TRUE</item>
+      <item>FALSE</item>
+      <item>NULL</item>
+      <item>NA</item>
+      <item>NA_integer_</item>
+      <item>NA_real_</item>
+      <item>NA_complex_</item>
+      <item>NA_character_</item>
+      <item>Inf</item>
+      <item>NaN</item>
+    </list>
+    <contexts>
+      <context name="level0" attribute="Normal Text" lineEndContext="#stay">
+        <DetectSpaces/>
+        <Detect2Chars attribute="Documentation" context="Roxygen" char="#" char1="'"/>
+        <DetectChar attribute="Comment" context="Comment" char="#"/>
+        <!-- Raw strings: r"(...)", with optional dashes between the quote and the bracket -->
+        <RegExpr attribute="Raw String" context="Raw String Parenthesis" String="[rR]([&quot;'])(-*)\("/>
+        <RegExpr attribute="Raw String" context="Raw String Bracket" String="[rR]([&quot;'])(-*)\["/>
+        <RegExpr attribute="Raw String" context="Raw String Brace" String="[rR]([&quot;'])(-*)\{"/>
+        <DetectChar attribute="String" context="Double Quoted String" char="&quot;"/>
+        <DetectChar attribute="String" context="Single Quoted String" char="'"/>
+        <DetectChar attribute="Quoted Name" context="Quoted Name" char="`"/>
+        <DetectChar attribute="Symbol" char="{" beginRegion="Block"/>
+        <DetectChar attribute="Symbol" char="}" endRegion="Block"/>
+        <keyword attribute="Control Flow" String="Control Flow"/>
+        <keyword attribute="Constant" String="Constants"/>
+        <WordDetect attribute="Keyword" String="function"/>
+        <!-- \(x) is short for function(x) -->
+        <RegExpr attribute="Keyword" String="\\(?=\()"/>
+        <RegExpr attribute="Variable" String="\.\.(?:\.|[0-9]+)(?![\p{L}\p{N}._])"/>
+        <IncludeRules context="Numbers"/>
+        <RegExpr attribute="Namespace" String="&identifier;(?=:::?)"/>
+        <!-- Calls that attach or load a package, or run a script -->
+        <RegExpr attribute="Import" String="(?:library|require|requireNamespace|loadNamespace|attachNamespace|source)(?=\s*\()"/>
+        <RegExpr attribute="Function Definition" String="&identifier;(?=\s*(?:&lt;&lt;?-|=)\s*(?:function\b|\\\())"/>
+        <RegExpr attribute="Function" String="&identifier;(?=\s*\()"/>
+        <RegExpr attribute="Normal Text" String="&identifier;"/>
+        <!-- User-defined and special operators: %in%, %%, %>% and the like -->
+        <RegExpr attribute="Special Operator" String="%[^%\n]*%"/>
+        <AnyChar attribute="Symbol" String="+-*/^&lt;&gt;=!&amp;|~?:$@,;()[]"/>
+      </context>
+
+      <!-- Integers end in L, complex numbers in i; the rest are doubles -->
+      <context name="Numbers" attribute="Normal Text" lineEndContext="#stay">
+        <RegExpr attribute="Base-N Integer" String="\b0[xX][0-9A-Fa-f]+(?:\.[0-9A-Fa-f]*)?(?:[pP][+-]?[0-9]+)?[Li]?(?![\p{L}\p{N}._])"/>
+        <RegExpr attribute="Integer" String="(?:\b[0-9]+(?:\.[0-9]*)?|(?&lt;![\p{L}\p{N}._])\.[0-9]+)(?:[eE][+-]?[0-9]+)?L(?![\p{L}\p{N}._])"/>
+        <RegExpr attribute="Float" String="(?:\b[0-9]+(?:\.[0-9]*)?|(?&lt;![\p{L}\p{N}._])\.[0-9]+)(?:[eE][+-]?[0-9]+)?i?(?![\p{L}\p{N}._])"/>
+      </context>
+
+      <!-- Strings may span lines -->
+      <context name="Double Quoted String" attribute="String" lineEndContext="#stay">
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+        <IncludeRules context="Escapes"/>
+      </context>
+
+      <context name="Single Quoted String" attribute="String" lineEndContext="#stay">
+        <DetectChar attribute="String" context="#pop" char="'"/>
+        <IncludeRules context="Escapes"/>
+      </context>
+
+      <context name="Escapes" attribute="String" lineEndContext="#stay">
+        <RegExpr attribute="Escape" String="&escape;"/>
+        <RegExpr attribute="Error" String="\\.?"/>
+      </context>
+
+      <context name="Raw String Parenthesis" attribute="Raw String" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Raw String" context="#pop" String=")%2%1" dynamic="true"/>
+      </context>
+
+      <context name="Raw String Bracket" attribute="Raw String" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Raw String" context="#pop" String="]%2%1" dynamic="true"/>
+      </context>
+
+      <context name="Raw String Brace" attribute="Raw String" lineEndContext="#stay" dynamic="true">
+        <StringDetect attribute="Raw String" context="#pop" String="}%2%1" dynamic="true"/>
+      </context>
+
+      <context name="Quoted Name" attribute="Quoted Name" lineEndContext="#stay">
+        <DetectChar attribute="Quoted Name" context="#pop" char="`"/>
+        <RegExpr attribute="Escape" String="\\."/>
+      </context>
+
+      <context name="Comment" attribute="Comment" lineEndContext="#pop">
+        <DetectSpaces/>
+        <IncludeRules context="##Comments"/>
+      </context>
+
+      <!-- roxygen2 documentation comments: #' with @tags -->
+      <context name="Roxygen" attribute="Documentation" lineEndContext="#pop">
+        <DetectSpaces/>
+        <RegExpr attribute="Documentation Tag" String="@[A-Za-z_]+"/>
+        <IncludeRules context="##Comments"/>
+      </context>
+    </contexts>
+
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal" spellChecking="false"/>
+      <itemData name="Keyword" defStyleNum="dsKeyword" spellChecking="false"/>
+      <itemData name="Control Flow" defStyleNum="dsControlFlow" spellChecking="false"/>
+      <itemData name="Constant" defStyleNum="dsConstant" spellChecking="false"/>
+      <itemData name="Variable" defStyleNum="dsVariable" spellChecking="false"/>
+      <itemData name="Namespace" defStyleNum="dsImport" spellChecking="false"/>
+      <itemData name="Import" defStyleNum="dsImport" spellChecking="false"/>
+      <itemData name="Function Definition" defStyleNum="dsFunction" bold="true" spellChecking="false"/>
+      <itemData name="Function" defStyleNum="dsFunction" spellChecking="false"/>
+      <itemData name="Integer" defStyleNum="dsDecVal" spellChecking="false"/>
+      <itemData name="Base-N Integer" defStyleNum="dsBaseN" spellChecking="false"/>
+      <itemData name="Float" defStyleNum="dsFloat" spellChecking="false"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Raw String" defStyleNum="dsVerbatimString"/>
+      <itemData name="Escape" defStyleNum="dsSpecialChar" spellChecking="false"/>
+      <itemData name="Quoted Name" defStyleNum="dsVariable" spellChecking="false"/>
+      <itemData name="Special Operator" defStyleNum="dsSpecialChar" spellChecking="false"/>
+      <itemData name="Symbol" defStyleNum="dsOperator" spellChecking="false"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+      <itemData name="Documentation" defStyleNum="dsDocumentation"/>
+      <itemData name="Documentation Tag" defStyleNum="dsCommentVar" spellChecking="false"/>
+      <itemData name="Error" defStyleNum="dsError" spellChecking="false"/>
+    </itemDatas>
+  </highlighting>
+
+  <general>
+    <comments>
+      <comment name="singleLine" start="#"/>
+    </comments>
+    <!-- A dot is part of a name: is.na, NA_integer_ -->
+    <keywords casesensitive="true" weakDeliminator="."/>
+  </general>
+</language>
+<!-- kate: replace-tabs on; tab-width 2; indent-width 2; -->

@@ -3,7 +3,6 @@
     <qresource prefix="/org.kde.syntax-highlighting/syntax">
         <file>index.katesyntax</file>
         <file alias="4dos.xml">syntax/4dos.xml</file>
-        <file alias="abap.xml">syntax/abap.xml</file>
         <file alias="abc.xml">syntax/abc.xml</file>
         <file alias="abnf.xml">syntax/abnf.xml</file>
         <file alias="acpi-asl.xml">syntax/acpi-asl.xml</file>
@@ -28,15 +27,12 @@
         <file alias="asm-dsp56k.xml">syntax/asm-dsp56k.xml</file>
         <file alias="asm-m68k.xml">syntax/asm-m68k.xml</file>
         <file alias="asm6502.xml">syntax/asm6502.xml</file>
-        <file alias="asn1.xml">syntax/asn1.xml</file>
         <file alias="asp.xml">syntax/asp.xml</file>
         <file alias="ats.xml">syntax/ats.xml</file>
         <file alias="awk.xml">syntax/awk.xml</file>
         <file alias="bash.xml">syntax/bash.xml</file>
         <file alias="bibtex.xml">syntax/bibtex.xml</file>
-        <file alias="bitbake.xml">syntax/bitbake.xml</file>
         <file alias="bmethod.xml">syntax/bmethod.xml</file>
-        <file alias="bnf.xml">syntax/bnf.xml</file>
         <file alias="boo.xml">syntax/boo.xml</file>
         <file alias="brightscript.xml">syntax/brightscript.xml</file>
         <file alias="c.xml">syntax/c.xml</file>
@@ -51,7 +47,6 @@
         <file alias="changelog.xml">syntax/changelog.xml</file>
         <file alias="cil.xml">syntax/cil.xml</file>
         <file alias="cisco.xml">syntax/cisco.xml</file>
-        <file alias="clipper.xml">syntax/clipper.xml</file>
         <file alias="clist.xml">syntax/clist.xml</file>
         <file alias="clojure.xml">syntax/clojure.xml</file>
         <file alias="cmake.xml">syntax/cmake.xml</file>
@@ -61,7 +56,6 @@
         <file alias="comments.xml">syntax/comments.xml</file>
         <file alias="commonlisp.xml">syntax/commonlisp.xml</file>
         <file alias="component-pascal.xml">syntax/component-pascal.xml</file>
-        <file alias="context.xml">syntax/context.xml</file>
         <file alias="cpp.xml">syntax/cpp.xml</file>
         <file alias="crk.xml">syntax/crk.xml</file>
         <file alias="crystal.xml">syntax/crystal.xml</file>
@@ -108,7 +102,6 @@
         <file alias="euphoria.xml">syntax/euphoria.xml</file>
         <file alias="expect.xml">syntax/expect.xml</file>
         <file alias="fasm.xml">syntax/fasm.xml</file>
-        <file alias="fastq.xml">syntax/fastq.xml</file>
         <file alias="ferite.xml">syntax/ferite.xml</file>
         <file alias="fgl-4gl.xml">syntax/fgl-4gl.xml</file>
         <file alias="fgl-per.xml">syntax/fgl-per.xml</file>
@@ -117,11 +110,9 @@
         <file alias="fluent.xml">syntax/fluent.xml</file>
         <file alias="fortran-fixed.xml">syntax/fortran-fixed.xml</file>
         <file alias="fortran-free.xml">syntax/fortran-free.xml</file>
-        <file alias="freebasic.xml">syntax/freebasic.xml</file>
         <file alias="fsharp.xml">syntax/fsharp.xml</file>
         <file alias="fstab.xml">syntax/fstab.xml</file>
         <file alias="ftl.xml">syntax/ftl.xml</file>
-        <file alias="gap.xml">syntax/gap.xml</file>
         <file alias="gcc.xml">syntax/gcc.xml</file>
         <file alias="gcode.xml">syntax/gcode.xml</file>
         <file alias="gd-script.xml">syntax/gd-script.xml</file>
@@ -134,7 +125,6 @@
         <file alias="gherkin.xml">syntax/gherkin.xml</file>
         <file alias="git-ignore.xml">syntax/git-ignore.xml</file>
         <file alias="git-rebase.xml">syntax/git-rebase.xml</file>
-        <file alias="gitolite.xml">syntax/gitolite.xml</file>
         <file alias="gleam.xml">syntax/gleam.xml</file>
         <file alias="glosstex.xml">syntax/glosstex.xml</file>
         <file alias="glsl.xml">syntax/glsl.xml</file>
@@ -163,13 +153,10 @@
         <file alias="idconsole.xml">syntax/idconsole.xml</file>
         <file alias="idl.xml">syntax/idl.xml</file>
         <file alias="idris.xml">syntax/idris.xml</file>
-        <file alias="ilerpg.xml">syntax/ilerpg.xml</file>
-        <file alias="inform.xml">syntax/inform.xml</file>
         <file alias="ini.xml">syntax/ini.xml</file>
         <file alias="innosetup.xml">syntax/innosetup.xml</file>
         <file alias="intelhex.xml">syntax/intelhex.xml</file>
         <file alias="isocpp.xml">syntax/isocpp.xml</file>
-        <file alias="j.xml">syntax/j.xml</file>
         <file alias="jam.xml">syntax/jam.xml</file>
         <file alias="janet.xml">syntax/janet.xml</file>
         <file alias="java-module.xml">syntax/java-module.xml</file>
@@ -195,7 +182,6 @@
         <file alias="k.xml">syntax/k.xml</file>
         <file alias="kateconfig.xml">syntax/kateconfig.xml</file>
         <file alias="kbasic.xml">syntax/kbasic.xml</file>
-        <file alias="kconfig.xml">syntax/kconfig.xml</file>
         <file alias="kdesrc-buildrc.xml">syntax/kdesrc-buildrc.xml</file>
         <file alias="kdl.xml">syntax/kdl.xml</file>
         <file alias="klipper-config.xml">syntax/klipper-config.xml</file>
@@ -235,7 +221,6 @@
         <file alias="matlab.xml">syntax/matlab.xml</file>
         <file alias="maxima.xml">syntax/maxima.xml</file>
         <file alias="mediawiki.xml">syntax/mediawiki.xml</file>
-        <file alias="mel.xml">syntax/mel.xml</file>
         <file alias="mergetagtext.xml">syntax/mergetagtext.xml</file>
         <file alias="mermaid.xml">syntax/mermaid.xml</file>
         <file alias="meson.xml">syntax/meson.xml</file>
@@ -250,15 +235,12 @@
         <file alias="modula-2-r10-only.xml">syntax/modula-2-r10-only.xml</file>
         <file alias="modula-2.xml">syntax/modula-2.xml</file>
         <file alias="modula-3.xml">syntax/modula-3.xml</file>
-        <file alias="monobasic.xml">syntax/monobasic.xml</file>
         <file alias="mup.xml">syntax/mup.xml</file>
         <file alias="mustache-php.xml">syntax/mustache-php.xml</file>
         <file alias="mustache.xml">syntax/mustache.xml</file>
         <file alias="myst.xml">syntax/myst.xml</file>
-        <file alias="nagios.xml">syntax/nagios.xml</file>
         <file alias="nasm.xml">syntax/nasm.xml</file>
         <file alias="nemerle.xml">syntax/nemerle.xml</file>
-        <file alias="nesc.xml">syntax/nesc.xml</file>
         <file alias="nftables.xml">syntax/nftables.xml</file>
         <file alias="nginx.xml">syntax/nginx.xml</file>
         <file alias="nim.xml">syntax/nim.xml</file>
@@ -271,7 +253,6 @@
         <file alias="ocaml.xml">syntax/ocaml.xml</file>
         <file alias="ocamllex.xml">syntax/ocamllex.xml</file>
         <file alias="ocamlyacc.xml">syntax/ocamlyacc.xml</file>
-        <file alias="octave.xml">syntax/octave.xml</file>
         <file alias="odin.xml">syntax/odin.xml</file>
         <file alias="oors.xml">syntax/oors.xml</file>
         <file alias="opal.xml">syntax/opal.xml</file>
@@ -283,10 +264,8 @@
         <file alias="pango.xml">syntax/pango.xml</file>
         <file alias="pascal.xml">syntax/pascal.xml</file>
         <file alias="perl.xml">syntax/perl.xml</file>
-        <file alias="pgn.xml">syntax/pgn.xml</file>
         <file alias="php.xml">syntax/php.xml</file>
         <file alias="picsrc.xml">syntax/picsrc.xml</file>
-        <file alias="pig.xml">syntax/pig.xml</file>
         <file alias="pike.xml">syntax/pike.xml</file>
         <file alias="pioasm.xml">syntax/pioasm.xml</file>
         <file alias="pli.xml">syntax/pli.xml</file>
@@ -297,7 +276,6 @@
         <file alias="powershell.xml">syntax/powershell.xml</file>
         <file alias="ppd.xml">syntax/ppd.xml</file>
         <file alias="praat.xml">syntax/praat.xml</file>
-        <file alias="progress.xml">syntax/progress.xml</file>
         <file alias="prolog.xml">syntax/prolog.xml</file>
         <file alias="protobuf.xml">syntax/protobuf.xml</file>
         <file alias="pug.xml">syntax/pug.xml</file>
@@ -312,7 +290,6 @@
         <file alias="qmake.xml">syntax/qmake.xml</file>
         <file alias="qml.xml">syntax/qml.xml</file>
         <file alias="qss.xml">syntax/qss.xml</file>
-        <file alias="quarto.xml">syntax/quarto.xml</file>
         <file alias="r.xml">syntax/r.xml</file>
         <file alias="racket.xml">syntax/racket.xml</file>
         <file alias="raku.xml">syntax/raku.xml</file>
@@ -321,13 +298,11 @@
         <file alias="relaxng.xml">syntax/relaxng.xml</file>
         <file alias="relaxngcompact.xml">syntax/relaxngcompact.xml</file>
         <file alias="renpy.xml">syntax/renpy.xml</file>
-        <file alias="replicode.xml">syntax/replicode.xml</file>
         <file alias="rest.xml">syntax/rest.xml</file>
         <file alias="retro.xml">syntax/retro.xml</file>
         <file alias="rexx.xml">syntax/rexx.xml</file>
         <file alias="rhtml.xml">syntax/rhtml.xml</file>
         <file alias="rib.xml">syntax/rib.xml</file>
-        <file alias="rmarkdown.xml">syntax/rmarkdown.xml</file>
         <file alias="robot.xml">syntax/robot.xml</file>
         <file alias="roff.xml">syntax/roff.xml</file>
         <file alias="rpmspec.xml">syntax/rpmspec.xml</file>
@@ -372,9 +347,7 @@
         <file alias="swift.xml">syntax/swift.xml</file>
         <file alias="systemc.xml">syntax/systemc.xml</file>
         <file alias="systemd-unit.xml">syntax/systemd-unit.xml</file>
-        <file alias="systemverilog.xml">syntax/systemverilog.xml</file>
         <file alias="tads3.xml">syntax/tads3.xml</file>
-        <file alias="taskjuggler.xml">syntax/taskjuggler.xml</file>
         <file alias="tcl.xml">syntax/tcl.xml</file>
         <file alias="tcsh.xml">syntax/tcsh.xml</file>
         <file alias="template-toolkit.xml">syntax/template-toolkit.xml</file>
@@ -405,7 +378,6 @@
         <file alias="varnishtest.xml">syntax/varnishtest.xml</file>
         <file alias="vcard.xml">syntax/vcard.xml</file>
         <file alias="velocity.xml">syntax/velocity.xml</file>
-        <file alias="vera.xml">syntax/vera.xml</file>
         <file alias="verilog.xml">syntax/verilog.xml</file>
         <file alias="vhdl.xml">syntax/vhdl.xml</file>
         <file alias="viper.xml">syntax/viper.xml</file>
@@ -416,8 +388,6 @@
         <file alias="webvtt.xml">syntax/webvtt.xml</file>
         <file alias="wgsl.xml">syntax/wgsl.xml</file>
         <file alias="winehq.xml">syntax/winehq.xml</file>
-        <file alias="wml.xml">syntax/wml.xml</file>
-        <file alias="xharbour.xml">syntax/xharbour.xml</file>
         <file alias="xhtml.xml">syntax/xhtml.xml</file>
         <file alias="xkb.xml">syntax/xkb.xml</file>
         <file alias="xml.xml">syntax/xml.xml</file>

@@ -1,0 +1,25 @@
+<Comment>; flat assembler. </Comment><Alert Level 2>TODO</Alert Level 2><Comment>: an alert</Comment><br/>
+<Directive>format</Directive><Normal Text> PE64 console</Normal Text><br/>
+<Directive>entry</Directive><Normal Text> start</Normal Text><br/>
+<Preprocessor>include</Preprocessor><Normal Text> </Normal Text><String>'win64a.inc'</String><br/>
+<Normal Text></Normal Text><br/>
+<Preprocessor>macro</Preprocessor><Normal Text> print text </Normal Text><Symbol>{</Symbol><br/>
+<Normal Text>	</Normal Text><Preprocessor>local</Preprocessor><Normal Text> .skip</Normal Text><br/>
+<Normal Text>	</Normal Text><Instruction>lea</Instruction><Normal Text>	</Normal Text><Register>rcx</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Symbol>[</Symbol><Normal Text>text</Normal Text><Symbol>]</Symbol><br/>
+<Normal Text>	</Normal Text><Instruction>call</Instruction><Normal Text>	</Normal Text><Symbol>[</Symbol><Normal Text>printf</Normal Text><Symbol>]</Symbol><br/>
+<Symbol>}</Symbol><br/>
+<Normal Text></Normal Text><br/>
+<Directive>section</Directive><Normal Text> </Normal Text><String>'.data'</String><Normal Text> </Normal Text><Directive>data</Directive><Normal Text> readable writeable</Normal Text><br/>
+<Label>msg</Label><Normal Text>	</Normal Text><Directive>db</Directive><Normal Text>	</Normal Text><String>'it</String><Escape>''</Escape><String>s fine'</String><Symbol>,</Symbol><Normal Text> </Normal Text><Decimal>13</Decimal><Symbol>,</Symbol><Normal Text> </Normal Text><Decimal>10</Decimal><Symbol>,</Symbol><Normal Text> </Normal Text><Decimal>0</Decimal><br/>
+<Label>value</Label><Normal Text>	</Normal Text><Directive>dq</Directive><Normal Text>	</Normal Text><Base-N Integer>0FFh</Base-N Integer><br/>
+<Label>count</Label><Normal Text>	</Normal Text><Directive>rd</Directive><Normal Text>	</Normal Text><Decimal>4</Decimal><br/>
+<Normal Text></Normal Text><br/>
+<Directive>section</Directive><Normal Text> </Normal Text><String>'.text'</String><Normal Text> code readable executable</Normal Text><br/>
+<Label>start:</Label><br/>
+<Normal Text>	</Normal Text><Instruction>sub</Instruction><Normal Text>	</Normal Text><Register>rsp</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Decimal>8</Decimal><Symbol>*</Symbol><Decimal>5</Decimal><br/>
+<Normal Text>	</Normal Text><Instruction>mov</Instruction><Normal Text>	</Normal Text><Register>eax</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Base-N Integer>$1F</Base-N Integer><br/>
+<Normal Text>	</Normal Text><Instruction>mov</Instruction><Normal Text>	</Normal Text><Size>dword</Size><Normal Text> </Normal Text><Symbol>[</Symbol><Normal Text>count</Normal Text><Symbol>],</Symbol><Normal Text> </Normal Text><Base-N Integer>0x10</Base-N Integer><br/>
+<Normal Text>	</Normal Text><Instruction>print</Instruction><Normal Text>	msg</Normal Text><br/>
+<Normal Text>	</Normal Text><Instruction>invoke</Instruction><Normal Text>	ExitProcess</Normal Text><Symbol>,</Symbol><Normal Text> </Normal Text><Decimal>0</Decimal><br/>
+<Label>msg2</Label><Normal Text>	</Normal Text><Directive>db</Directive><Normal Text>	</Normal Text><String>'unclosed</String><br/>
+<Normal Text>	</Normal Text><Instruction>nop</Instruction><br/>

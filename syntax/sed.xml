@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language>
+<!--
+    SPDX-License-Identifier: MIT
+
+    sed scripts, POSIX with the GNU extensions: https://www.gnu.org/software/sed/manual/sed.html
+    LaTeX includes the Start context and falls through to the Command context.
+-->
+<language name="sed" section="Scripts" version="1" kateversion="5.79" extensions="*.sed" mimetype="text/x-sed" license="MIT">
+  <highlighting>
+    <contexts>
+      <!-- Before a command: its addresses -->
+      <context name="Start" attribute="Normal Text" lineEndContext="#stay" fallthroughContext="Command">
+        <DetectSpaces/>
+        <AnyChar attribute="Symbol" String=";"/>
+        <DetectChar attribute="Comment" context="Comment" char="#"/>
+        <DetectChar attribute="Symbol" char="}" endRegion="Block"/>
+        <!-- first~step, and after a comma +N and ~N -->
+        <RegExpr attribute="Line Number" String="[0-9]+(?:~[0-9]+)?|(?&lt;=,)[+~][0-9]+"/>
+        <DetectChar attribute="Last Line" char="$"/>
+        <DetectChar attribute="Regular Expression" context="Address Regex" char="/"/>
+        <!-- \cREGEXc: any delimiter c -->
+        <RegExpr attribute="Regular Expression" context="Address Regex Custom" String="\\([^\\\n])"/>
+        <AnyChar attribute="Symbol" String=",!"/>
+      </context>
+
+      <context name="Address Regex" attribute="Regular Expression" lineEndContext="#pop">
+        <DetectChar attribute="Regular Expression" context="#pop!Address Flags" char="/"/>
+        <IncludeRules context="Regex"/>
+      </context>
+
+      <context name="Address Regex Custom" attribute="Regular Expression" lineEndContext="#pop" dynamic="true">
+        <DetectChar attribute="Regular Expression" context="#pop!Address Flags" char="1" dynamic="true"/>
+        <IncludeRules context="Regex"/>
+      </context>
+
+      <context name="Address Flags" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop">
+        <AnyChar attribute="Flag" String="IM"/>
+      </context>
+
+      <!-- A command, after its addresses: each pops back to Start once complete -->
+      <context name="Command" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces/>
+        <DetectChar attribute="Symbol" context="#pop" char="{" beginRegion="Block"/>
+        <DetectChar attribute="Symbol" context="#pop" char="}" endRegion="Block"/>
+        <AnyChar attribute="Symbol" context="#pop" String=";"/>
+        <DetectChar attribute="Comment" context="#pop!Comment" char="#"/>
+        <RegExpr attribute="Command" context="#pop!Substitute Regex" String="s([^\\\n])"/>
+        <RegExpr attribute="Command" context="#pop!Transliterate Source" String="y([^\\\n])"/>
+        <DetectChar attribute="Command" context="#pop!Label Definition" char=":"/>
+        <AnyChar attribute="Command" context="#pop!Label Reference" String="btT"/>
+        <AnyChar attribute="Command" context="#pop!Text" String="aic"/>
+        <AnyChar attribute="Command" context="#pop!File Name" String="rRwW"/>
+        <AnyChar attribute="Command" context="#pop!Command Line" String="ev"/>
+        <AnyChar attribute="Command" context="#pop!Number Argument" String="lLqQ"/>
+        <AnyChar attribute="Command" context="#pop!Command End" String="=dDgGhHnNpPxzF"/>
+        <!-- An unknown command: up to the end of the command -->
+        <RegExpr attribute="Error" context="#pop" String="[^;}\s][^;}]*"/>
+      </context>
+
+      <!-- After a command: blanks, then the end of the command -->
+      <context name="Command End" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces/>
+        <AnyChar attribute="Symbol" context="#pop" String=";"/>
+        <DetectChar attribute="Symbol" context="#pop" char="}" endRegion="Block"/>
+        <DetectChar attribute="Comment" context="#pop!Comment" char="#"/>
+        <RegExpr attribute="Error" context="#pop" String="[^;}\s][^;}]*"/>
+      </context>
+
+      <context name="Number Argument" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!Command End">
+        <DetectSpaces/>
+        <RegExpr attribute="Line Number" context="#pop!Command End" String="[0-9]+"/>
+      </context>
+
+      <context name="Substitute Regex" attribute="Regular Expression" lineEndContext="#pop" dynamic="true">
+        <!-- Captures the delimiter again for the next part -->
+        <RegExpr attribute="Command" context="#pop!Substitute Replacement" String="(%1)" dynamic="true"/>
+        <IncludeRules context="Regex"/>
+      </context>
+
+      <context name="Substitute Replacement" attribute="Replacement" lineEndContext="#pop" dynamic="true">
+        <DetectChar attribute="Command" context="#pop!Substitute Flags" char="1" dynamic="true"/>
+        <!-- \1 to \9, \&, \n, and the GNU case conversions \L, \l, \U, \u and \E -->
+        <RegExpr attribute="Escape" String="\\.?"/>
+        <DetectChar attribute="Escape" char="&amp;"/>
+      </context>
+
+      <context name="Substitute Flags" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!Command End">
+        <AnyChar attribute="Flag" String="gpiImMe0123456789"/>
+        <DetectChar attribute="Flag" context="#pop!File Name" char="w"/>
+      </context>
+
+      <context name="Transliterate Source" attribute="String" lineEndContext="#pop" dynamic="true">
+        <RegExpr attribute="Command" context="#pop!Transliterate Target" String="(%1)" dynamic="true"/>
+        <RegExpr attribute="Escape" String="\\."/>
+      </context>
+
+      <context name="Transliterate Target" attribute="String" lineEndContext="#pop" dynamic="true">
+        <DetectChar attribute="Command" context="#pop!Command End" char="1" dynamic="true"/>
+        <RegExpr attribute="Escape" String="\\."/>
+      </context>
+
+      <!-- Characters with a special meaning in a basic or extended regular expression -->
+      <context name="Regex" attribute="Regular Expression" lineEndContext="#pop">
+        <RegExpr attribute="Escape" String="\\."/>
+        <RegExpr attribute="Character Class" String="\[\^?\]?(?:\[:[a-z]+:\]|[^\]])*\]"/>
+        <AnyChar attribute="Regex Operator" String="^$.*+?|(){}"/>
+      </context>
+
+      <!-- A label runs to the end of the line, or in GNU sed to a semicolon -->
+      <context name="Label Definition" attribute="Label" lineEndContext="#pop">
+        <DetectSpaces/>
+        <AnyChar attribute="Symbol" context="#pop" String=";"/>
+      </context>
+
+      <context name="Label Reference" attribute="Label" lineEndContext="#pop">
+        <AnyChar attribute="Symbol" context="#pop" String=";"/>
+        <DetectChar attribute="Symbol" context="#pop" char="}" endRegion="Block"/>
+      </context>
+
+      <!-- a, i, c: "a\" then the text on the next lines, or in GNU sed "a text"; a trailing backslash continues the text -->
+      <context name="Text" attribute="Text" lineEndContext="#pop">
+        <LineContinue attribute="Escape"/>
+        <RegExpr attribute="Escape" String="\\."/>
+      </context>
+
+      <context name="File Name" attribute="File Name" lineEndContext="#pop"/>
+
+      <context name="Command Line" attribute="Text" lineEndContext="#pop"/>
+
+      <context name="Comment" attribute="Comment" lineEndContext="#pop">
+        <DetectSpaces/>
+        <IncludeRules context="##Comments"/>
+      </context>
+    </contexts>
+
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal" spellChecking="false"/>
+      <itemData name="Command" defStyleNum="dsKeyword" spellChecking="false"/>
+      <itemData name="Line Number" defStyleNum="dsDecVal" spellChecking="false"/>
+      <itemData name="Last Line" defStyleNum="dsConstant" spellChecking="false"/>
+      <itemData name="Regular Expression" defStyleNum="dsSpecialString" spellChecking="false"/>
+      <itemData name="Regex Operator" defStyleNum="dsOperator" bold="true" spellChecking="false"/>
+      <itemData name="Character Class" defStyleNum="dsSpecialChar" spellChecking="false"/>
+      <itemData name="Replacement" defStyleNum="dsString" spellChecking="false"/>
+      <itemData name="String" defStyleNum="dsString" spellChecking="false"/>
+      <itemData name="Escape" defStyleNum="dsSpecialChar" spellChecking="false"/>
+      <itemData name="Flag" defStyleNum="dsAttribute" spellChecking="false"/>
+      <itemData name="Label" defStyleNum="dsFunction" spellChecking="false"/>
+      <itemData name="Text" defStyleNum="dsString"/>
+      <itemData name="File Name" defStyleNum="dsString" spellChecking="false"/>
+      <itemData name="Symbol" defStyleNum="dsOperator" spellChecking="false"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+      <itemData name="Error" defStyleNum="dsError" spellChecking="false"/>
+    </itemDatas>
+  </highlighting>
+
+  <general>
+    <comments>
+      <comment name="singleLine" start="#"/>
+    </comments>
+    <keywords casesensitive="true"/>
+  </general>
+</language>
+<!-- kate: replace-tabs on; tab-width 2; indent-width 2; -->

@@ -43,3 +43,77 @@
        <itemData name="Globals (g_*)"      defStyleNum="dsVariable"  spellChecking="false" />
        <itemData name="Statics (s_*)"      defStyleNum="dsVariable"  spellChecking="false" />
        <itemData name="Types (*_t/*_type)" defStyleNum="dsDataType"  spellChecking="false" />
+--- a/syntax/latex.xml
++++ b/syntax/latex.xml
+@@ -1799,7 +1799,6 @@
+ 
+       <context name="HighlightingABAP" attribute="Normal Text" lineEndContext="#stay">
+         <IncludeRules context="FindHighlightingEnd"/>
+-        <IncludeRules context="##ABAP" includeAttrib="true"/>
+       </context>
+ 
+       <context name="HighlightingActionScript 2.0" attribute="Normal Text" lineEndContext="#stay">
+@@ -1959,7 +1958,6 @@
+ 
+       <context name="HighlightingGAP" attribute="Normal Text" lineEndContext="#stay">
+         <IncludeRules context="FindHighlightingEnd"/>
+-        <IncludeRules context="##GAP" includeAttrib="true"/>
+       </context>
+ 
+       <context name="HighlightingGodot" attribute="Normal Text" lineEndContext="#stay">
+@@ -2024,7 +2022,6 @@
+ 
+       <context name="HighlightingInform" attribute="Normal Text" lineEndContext="#stay">
+         <IncludeRules context="FindHighlightingEnd"/>
+-        <IncludeRules context="##Inform" includeAttrib="true"/>
+       </context>
+ 
+       <context name="HighlightingINI Files" attribute="Normal Text" lineEndContext="#stay">
+@@ -2034,7 +2031,6 @@
+ 
+       <context name="HighlightingJ" attribute="Normal Text" lineEndContext="#stay">
+         <IncludeRules context="FindHighlightingEnd"/>
+-        <IncludeRules context="##J" includeAttrib="true"/>
+       </context>
+ 
+       <context name="HighlightingJava" attribute="Normal Text" lineEndContext="#stay">
+@@ -2064,7 +2060,6 @@
+ 
+       <context name="HighlightingKconfig" attribute="Normal Text" lineEndContext="#stay">
+         <IncludeRules context="FindHighlightingEnd"/>
+-        <IncludeRules context="##Kconfig" includeAttrib="true"/>
+       </context>
+ 
+       <context name="HighlightingKotlin" attribute="Normal Text" lineEndContext="#stay">
+@@ -2179,7 +2174,6 @@
+ 
+       <context name="HighlightingnesC" attribute="Normal Text" lineEndContext="#stay">
+         <IncludeRules context="FindHighlightingEnd"/>
+-        <IncludeRules context="##nesC" includeAttrib="true"/>
+       </context>
+ 
+       <context name="HighlightingNim" attribute="Normal Text" lineEndContext="#stay">
+@@ -2209,7 +2203,6 @@
+ 
+       <context name="HighlightingOctave" attribute="Normal Text" lineEndContext="#stay">
+         <IncludeRules context="FindHighlightingEnd"/>
+-        <IncludeRules context="##Octave" includeAttrib="true"/>
+       </context>
+ 
+       <context name="HighlightingPerl" attribute="Normal Text" lineEndContext="#stay">
+@@ -2224,7 +2217,6 @@
+ 
+       <context name="HighlightingPig" attribute="Normal Text" lineEndContext="#stay">
+         <IncludeRules context="FindHighlightingEnd"/>
+-        <IncludeRules context="##Pig" includeAttrib="true"/>
+       </context>
+ 
+       <context name="HighlightingPike" attribute="Normal Text" lineEndContext="#stay">
+@@ -2404,7 +2396,6 @@
+ 
+       <context name="HighlightingSystemVerilog" attribute="Normal Text" lineEndContext="#stay">
+         <IncludeRules context="FindHighlightingEnd"/>
+-        <IncludeRules context="##SystemVerilog" includeAttrib="true"/>
+       </context>
+ 
+       <context name="HighlightingTOML" attribute="Normal Text" lineEndContext="#stay">

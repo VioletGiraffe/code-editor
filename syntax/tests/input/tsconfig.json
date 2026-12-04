@@ -1,0 +1,9 @@
+// tsconfig.json is JSONC whatever its extension says
+{
+  /* Block comment
+     on two lines. TODO: check the alert */
+  "compilerOptions": {
+    "target": "es2022", // trailing comment
+    "strict": true,
+  },
+}

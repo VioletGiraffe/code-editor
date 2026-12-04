@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language [
+  <!ENTITY label "[A-Za-z_.?@][\w.?@$#~]*">
+  <!ENTITY data "(?:d[bwudpfqt]|r[bwdpfqt]|equ|file|times|label)\b">
+]>
+<!--
+    SPDX-License-Identifier: MIT
+
+    x86 assembly in flat assembler's syntax: https://flatassembler.net/docs.php?article=manual
+    The first word of a statement is its instruction, whatever the mnemonic: no list of the instruction set.
+    The registers and the number forms are NASM's.
+-->
+<language name="Intel x86 (FASM)" section="Assembler" version="1" kateversion="5.79"
+          extensions="*.fasm" license="MIT">
+  <highlighting>
+    <list name="Preprocessor">
+      <item>include</item>
+      <item>macro</item>
+      <item>struc</item>
+      <item>define</item>
+      <item>fix</item>
+      <item>match</item>
+      <item>rept</item>
+      <item>irp</item>
+      <item>irps</item>
+      <item>irpv</item>
+      <item>local</item>
+      <item>common</item>
+      <item>forward</item>
+      <item>reverse</item>
+      <item>purge</item>
+      <item>restore</item>
+      <item>restruc</item>
+      <item>postpone</item>
+    </list>
+    <list name="Directives">
+      <item>format</item>
+      <item>section</item>
+      <item>segment</item>
+      <item>entry</item>
+      <item>stack</item>
+      <item>heap</item>
+      <item>org</item>
+      <item>use16</item>
+      <item>use32</item>
+      <item>use64</item>
+      <item>align</item>
+      <item>virtual</item>
+      <item>end</item>
+      <item>if</item>
+      <item>else</item>
+      <item>repeat</item>
+      <item>while</item>
+      <item>break</item>
+      <item>display</item>
+      <item>err</item>
+      <item>assert</item>
+      <item>load</item>
+      <item>store</item>
+      <item>from</item>
+      <item>at</item>
+      <item>as</item>
+      <item>times</item>
+      <item>label</item>
+      <item>equ</item>
+      <item>file</item>
+      <item>data</item>
+      <item>import</item>
+      <item>export</item>
+      <item>library</item>
+      <item>db</item>
+      <item>dw</item>
+      <item>du</item>
+      <item>dd</item>
+      <item>dp</item>
+      <item>df</item>
+      <item>dq</item>
+      <item>dt</item>
+      <item>rb</item>
+      <item>rw</item>
+      <item>rd</item>
+      <item>rp</item>
+      <item>rf</item>
+      <item>rq</item>
+      <item>rt</item>
+    </list>
+    <list name="Sizes">
+      <item>byte</item>
+      <item>word</item>
+      <item>dword</item>
+      <item>fword</item>
+      <item>pword</item>
+      <item>qword</item>
+      <item>tbyte</item>
+      <item>tword</item>
+      <item>dqword</item>
+      <item>xword</item>
+      <item>qqword</item>
+      <item>yword</item>
+      <item>dqqword</item>
+      <item>zword</item>
+      <item>near</item>
+      <item>far</item>
+      <item>short</item>
+      <item>ptr</item>
+      <item>rva</item>
+      <item>plt</item>
+    </list>
+
+    <contexts>
+      <!-- The start of a statement: labels, then the instruction or directive -->
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <DetectSpaces/>
+        <DetectChar attribute="Comment" context="Comment" char=";"/>
+        <DetectChar attribute="Symbol" char="{" beginRegion="Block"/>
+        <DetectChar attribute="Symbol" char="}" endRegion="Block"/>
+        <!-- A name without a colon before data or equ is a label too -->
+        <RegExpr attribute="Label" String="&label;(?::|(?=\s+&data;))" insensitive="true"/>
+        <keyword attribute="Preprocessor" context="Operands" String="Preprocessor"/>
+        <keyword attribute="Directive" context="Operands" String="Directives"/>
+        <RegExpr attribute="Instruction" context="Operands" String="[A-Za-z_][\w.]*"/>
+      </context>
+
+      <context name="Operands" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces/>
+        <DetectChar attribute="Comment" context="#pop!Comment" char=";"/>
+        <DetectChar attribute="Symbol" context="#pop" char="{" beginRegion="Block"/>
+        <DetectChar attribute="Symbol" context="#pop" char="}" endRegion="Block"/>
+        <DetectChar attribute="String" context="Single Quoted String" char="'"/>
+        <DetectChar attribute="String" context="Double Quoted String" char="&quot;"/>
+        <IncludeRules context="Registers##Intel x86 (NASM)"/>
+        <keyword attribute="Size" String="Sizes"/>
+        <keyword attribute="Directive" String="Directives"/>
+        <IncludeRules context="Numbers##Intel x86 (NASM)"/>
+        <!-- The current position: $, $$ and %t -->
+        <RegExpr attribute="Variable" String="\$\$?(?![\w.])|%t\b"/>
+        <RegExpr attribute="Normal Text" String="&label;"/>
+        <AnyChar attribute="Symbol" String="+-*/%&amp;|^~!&lt;&gt;=()[],:#`\"/>
+      </context>
+
+      <!--
+        A quote is doubled to stand for itself.
+        An unclosed string ends with its line, and so do the operands.
+      -->
+      <context name="Single Quoted String" attribute="String" lineEndContext="#pop#pop">
+        <Detect2Chars attribute="Escape" char="'" char1="'"/>
+        <DetectChar attribute="String" context="#pop" char="'"/>
+      </context>
+
+      <context name="Double Quoted String" attribute="String" lineEndContext="#pop#pop">
+        <Detect2Chars attribute="Escape" char="&quot;" char1="&quot;"/>
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+      </context>
+
+      <context name="Comment" attribute="Comment" lineEndContext="#pop">
+        <DetectSpaces/>
+        <IncludeRules context="##Comments"/>
+      </context>
+    </contexts>
+
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal" spellChecking="false"/>
+      <itemData name="Instruction" defStyleNum="dsKeyword" spellChecking="false"/>
+      <itemData name="Directive" defStyleNum="dsPreprocessor" spellChecking="false"/>
+      <itemData name="Preprocessor" defStyleNum="dsPreprocessor" spellChecking="false"/>
+      <itemData name="Label" defStyleNum="dsFunction" spellChecking="false"/>
+      <itemData name="Size" defStyleNum="dsDataType" spellChecking="false"/>
+      <itemData name="Variable" defStyleNum="dsVariable" spellChecking="false"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Escape" defStyleNum="dsSpecialChar" spellChecking="false"/>
+      <itemData name="Symbol" defStyleNum="dsOperator" spellChecking="false"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+    </itemDatas>
+  </highlighting>
+
+  <general>
+    <comments>
+      <comment name="singleLine" start=";"/>
+    </comments>
+    <keywords casesensitive="false" weakDeliminator=".?@$#~"/>
+  </general>
+</language>
+<!-- kate: replace-tabs on; tab-width 2; indent-width 2; -->

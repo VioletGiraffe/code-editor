@@ -1,0 +1,8 @@
+<Section>\name</Section><Brace>{</Brace><ItemName>scale_it</ItemName><Brace>}</Brace><br/>
+<Section>\title</Section><Brace>{</Brace><NormalText>Scale a vector</NormalText><Brace>}</Brace><br/>
+<Section>\usage</Section><Brace>{</Brace><Function>scale_it</Function><Symbol>(</Symbol><Normal Text>x</Normal Text><Symbol>,</Symbol><RSource> </RSource><Normal Text>center</Normal Text><RSource> </RSource><Symbol>=</Symbol><RSource> </RSource><Constant>TRUE</Constant><Symbol>)</Symbol><Brace>}</Brace><br/>
+<Section>\examples</Section><Brace>{</Brace><br/>
+<Normal Text>x</Normal Text><RSource> </RSource><Symbol><-</Symbol><RSource> </RSource><Function>c</Function><Symbol>(</Symbol><Float>1</Float><Symbol>,</Symbol><RSource> </RSource><Float>2</Float><Symbol>,</Symbol><RSource> </RSource><Constant>NA</Constant><Symbol>)</Symbol><br/>
+<Function>scale_it</Function><Symbol>(</Symbol><Normal Text>x</Normal Text><Symbol>)</Symbol><RSource>   </RSource><Comment># a comment</Comment><br/>
+<Control Flow>if</Control Flow><RSource> </RSource><Symbol>(</Symbol><Constant>TRUE</Constant><Symbol>)</Symbol><RSource> </RSource><Function>print</Function><Symbol>(</Symbol><String>"done"</String><Symbol>)</Symbol><br/>
+<Brace>}</Brace><br/>

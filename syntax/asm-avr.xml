@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language [
+  <!ENTITY symbol "[A-Za-z_][\w]*">
+]>
+<!--
+    SPDX-License-Identifier: MIT
+
+    AVR assembly in the syntax of Microchip's AVR Assembler (avrasm2), with its C preprocessor.
+    The first word of a statement is its instruction, whatever the mnemonic: no list of the instruction set.
+    No extension: AVR sources use .asm, which NASM claims, and .inc, which several other definitions claim.
+-->
+<language name="AVR Assembler" section="Assembler" version="1" kateversion="5.79" extensions="" license="MIT">
+  <highlighting>
+    <!-- Functions of avrasm2's expressions -->
+    <list name="Functions">
+      <item>low</item>
+      <item>high</item>
+      <item>byte1</item>
+      <item>byte2</item>
+      <item>byte3</item>
+      <item>byte4</item>
+      <item>lwrd</item>
+      <item>hwrd</item>
+      <item>page</item>
+      <item>exp2</item>
+      <item>log2</item>
+      <item>int</item>
+      <item>frac</item>
+      <item>q7</item>
+      <item>q15</item>
+      <item>abs</item>
+      <item>defined</item>
+      <item>strlen</item>
+    </list>
+
+    <contexts>
+      <!-- The start of a statement: a label, then the instruction or directive -->
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <DetectSpaces/>
+        <RegExpr attribute="Preprocessor" context="Preprocessor" String="#\s*[a-z]+" firstNonSpace="true"/>
+        <Detect2Chars attribute="Comment" context="Block Comment" char="/" char1="*" beginRegion="Comment"/>
+        <Detect2Chars attribute="Comment" context="Line Comment" char="/" char1="/"/>
+        <DetectChar attribute="Comment" context="Line Comment" char=";"/>
+        <RegExpr attribute="Label" String="&symbol;:"/>
+        <RegExpr attribute="Directive" context="Operands" String="\.macro\b" insensitive="true" beginRegion="Macro"/>
+        <RegExpr attribute="Directive" context="Operands" String="\.endm(?:acro)?\b" insensitive="true" endRegion="Macro"/>
+        <RegExpr attribute="Directive" context="Operands" String="\.if(?:n?def)?\b" insensitive="true" beginRegion="Condition"/>
+        <RegExpr attribute="Directive" context="Operands" String="\.endif\b" insensitive="true" endRegion="Condition"/>
+        <RegExpr attribute="Directive" context="Operands" String="\.[A-Za-z]+"/>
+        <RegExpr attribute="Instruction" context="Operands" String="&symbol;"/>
+      </context>
+
+      <context name="Operands" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces/>
+        <Detect2Chars attribute="Comment" context="Block Comment" char="/" char1="*" beginRegion="Comment"/>
+        <Detect2Chars attribute="Comment" context="#pop!Line Comment" char="/" char1="/"/>
+        <DetectChar attribute="Comment" context="#pop!Line Comment" char=";"/>
+        <DetectChar attribute="String" context="String" char="&quot;"/>
+        <RegExpr attribute="Char" String="'(?:\\.|[^\\'])'"/>
+        <!-- r0 to r31, the pointer registers X, Y and Z, and their halves -->
+        <RegExpr attribute="Register" String="\b(?:r(?:[12]?[0-9]|3[01])|[XYZ][LH]?)\b" insensitive="true"/>
+        <keyword attribute="Function" String="Functions"/>
+        <!-- A macro's parameters -->
+        <RegExpr attribute="Variable" String="@[0-9]"/>
+        <RegExpr attribute="Base-N Integer" String="\b0[xX][0-9A-Fa-f]+\b|\$[0-9A-Fa-f]+\b|\b0[bB][01]+\b"/>
+        <RegExpr attribute="Decimal" String="\b[0-9]+\b"/>
+        <RegExpr attribute="Normal Text" String="&symbol;"/>
+        <AnyChar attribute="Symbol" String="+-*/%&amp;|^~!&lt;&gt;=()[],:?"/>
+      </context>
+
+      <!-- An unclosed string ends with its line, and so do the operands or the directive holding it -->
+      <context name="String" attribute="String" lineEndContext="#pop#pop">
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+        <RegExpr attribute="Escape" String="\\."/>
+      </context>
+
+      <context name="Preprocessor" attribute="Preprocessor" lineEndContext="#pop">
+        <LineContinue attribute="Preprocessor"/>
+        <DetectChar attribute="String" context="String" char="&quot;"/>
+        <Detect2Chars attribute="Comment" context="Block Comment" char="/" char1="*" beginRegion="Comment"/>
+        <Detect2Chars attribute="Comment" context="#pop!Line Comment" char="/" char1="/"/>
+      </context>
+
+      <context name="Line Comment" attribute="Comment" lineEndContext="#pop">
+        <DetectSpaces/>
+        <IncludeRules context="##Comments"/>
+      </context>
+
+      <context name="Block Comment" attribute="Comment" lineEndContext="#stay">
+        <DetectSpaces/>
+        <Detect2Chars attribute="Comment" context="#pop" char="*" char1="/" endRegion="Comment"/>
+        <IncludeRules context="##Comments"/>
+      </context>
+    </contexts>
+
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal" spellChecking="false"/>
+      <itemData name="Instruction" defStyleNum="dsKeyword" spellChecking="false"/>
+      <itemData name="Directive" defStyleNum="dsPreprocessor" spellChecking="false"/>
+      <itemData name="Preprocessor" defStyleNum="dsPreprocessor" spellChecking="false"/>
+      <itemData name="Label" defStyleNum="dsFunction" spellChecking="false"/>
+      <itemData name="Register" defStyleNum="dsVariable" spellChecking="false"/>
+      <itemData name="Function" defStyleNum="dsBuiltIn" spellChecking="false"/>
+      <itemData name="Variable" defStyleNum="dsVariable" spellChecking="false"/>
+      <itemData name="Decimal" defStyleNum="dsDecVal" spellChecking="false"/>
+      <itemData name="Base-N Integer" defStyleNum="dsBaseN" spellChecking="false"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Char" defStyleNum="dsChar" spellChecking="false"/>
+      <itemData name="Escape" defStyleNum="dsSpecialChar" spellChecking="false"/>
+      <itemData name="Symbol" defStyleNum="dsOperator" spellChecking="false"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+    </itemDatas>
+  </highlighting>
+
+  <general>
+    <comments>
+      <comment name="singleLine" start=";"/>
+      <comment name="multiLine" start="/*" end="*/" region="Comment"/>
+    </comments>
+    <keywords casesensitive="false"/>
+  </general>
+</language>
+<!-- kate: replace-tabs on; tab-width 2; indent-width 2; -->

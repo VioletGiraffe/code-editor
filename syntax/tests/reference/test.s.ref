@@ -1,0 +1,26 @@
+<Preprocessor>#include "defs.h"</Preprocessor><br/>
+<Preprocessor>#define SIZE 16</Preprocessor><br/>
+<Comment># a comment line. </Comment><Alert Level 2>TODO</Alert Level 2><Comment>: an alert</Comment><br/>
+<Normal Text>	</Normal Text><Directive>.section</Directive><Normal Text> .text</Normal Text><br/>
+<Normal Text>	</Normal Text><Directive>.globl</Directive><Normal Text>	main</Normal Text><br/>
+<Normal Text>	</Normal Text><Directive>.type</Directive><Normal Text>	main</Normal Text><Symbol>,</Symbol><Normal Text> </Normal Text><Symbol>@</Symbol><Normal Text>function</Normal Text><br/>
+<Label>main:</Label><br/>
+<Normal Text>	</Normal Text><Instruction>pushq</Instruction><Normal Text>	</Normal Text><Register>%rbp</Register><Normal Text>			</Normal Text><Comment># save the frame pointer</Comment><br/>
+<Normal Text>	</Normal Text><Instruction>movq</Instruction><Normal Text>	</Normal Text><Register>%rsp</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Register>%rbp</Register><Symbol>;</Symbol><Normal Text> </Normal Text><Instruction>subq</Instruction><Normal Text> </Normal Text><Symbol>$</Symbol><Normal Text>SIZE</Normal Text><Symbol>,</Symbol><Normal Text> </Normal Text><Register>%rsp</Register><br/>
+<Normal Text>	</Normal Text><Instruction>movl</Instruction><Normal Text>	</Normal Text><Symbol>$</Symbol><Base-N Integer>0x1F</Base-N Integer><Symbol>,</Symbol><Normal Text> </Normal Text><Symbol>-</Symbol><Decimal>4</Decimal><Symbol>(</Symbol><Register>%rbp</Register><Symbol>)</Symbol><br/>
+<Normal Text>	</Normal Text><Instruction>movl</Instruction><Normal Text>	</Normal Text><Symbol>$</Symbol><Base-N Integer>0b101</Base-N Integer><Symbol>,</Symbol><Normal Text> </Normal Text><Register>%eax</Register><br/>
+<Normal Text>	</Normal Text><Instruction>movl</Instruction><Normal Text>	</Normal Text><Symbol>$</Symbol><Base-N Integer>017</Base-N Integer><Symbol>,</Symbol><Normal Text> </Normal Text><Register>%ecx</Register><br/>
+<Normal Text>	</Normal Text><Instruction>call</Instruction><Normal Text>	puts@PLT</Normal Text><br/>
+<Normal Text>	</Normal Text><Instruction>fld</Instruction><Normal Text>	</Normal Text><Register>%st</Register><Symbol>(</Symbol><Decimal>1</Decimal><Symbol>)</Symbol><br/>
+<Label>1:</Label><Normal Text>	</Normal Text><Instruction>decl</Instruction><Normal Text>	</Normal Text><Register>%ecx</Register><br/>
+<Normal Text>	</Normal Text><Instruction>jnz</Instruction><Normal Text>	</Normal Text><Label>1b</Label><br/>
+<Normal Text>	</Normal Text><Instruction>jmp</Instruction><Normal Text>	</Normal Text><Label>2f</Label><br/>
+<Label>2:</Label><Normal Text>	</Normal Text><Instruction>leave</Instruction><Normal Text>	</Normal Text><Comment>/* block comment */</Comment><Normal Text> </Normal Text><Symbol>;</Symbol><Normal Text> </Normal Text><Instruction>ret</Instruction><br/>
+<Normal Text>	</Normal Text><Directive>.string</Directive><Normal Text>	</Normal Text><String>"hello</String><Escape>\n\101</Escape><String>"</String><br/>
+<Normal Text>	</Normal Text><Directive>.byte</Directive><Normal Text>	</Normal Text><Char>'a</Char><Symbol>,</Symbol><Normal Text> </Normal Text><Char>'\n</Char><Symbol>,</Symbol><Normal Text> </Normal Text><Decimal>42</Decimal><br/>
+<Normal Text>	</Normal Text><Directive>.float</Directive><Normal Text>	</Normal Text><Float>0f1.5e3</Float><br/>
+<Comment>/* a block comment</Comment><br/>
+<Comment>   over two lines */</Comment><br/>
+<Normal Text>	</Normal Text><Instruction>ldr</Instruction><Normal Text>	x0</Normal Text><Symbol>,</Symbol><Normal Text> </Normal Text><Symbol>[</Symbol><Normal Text>sp</Normal Text><Symbol>,</Symbol><Normal Text> </Normal Text><Symbol>#</Symbol><Decimal>16</Decimal><Symbol>]</Symbol><Normal Text>	</Normal Text><Comment>// AArch64 comment</Comment><br/>
+<Normal Text>	</Normal Text><Directive>.ascii</Directive><Normal Text>	</Normal Text><String>"unclosed</String><br/>
+<Normal Text>	</Normal Text><Instruction>nop</Instruction><br/>

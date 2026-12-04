@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language [
+  <!-- &#37; is %, which an entity value would read as a parameter entity reference -->
+  <!ENTITY label "(?:&#37;&#37;|\.\.@|\.)?[A-Za-z_?][\w.?$@#~]*">
+  <!ENTITY data "(?:d[bwdqtoyz]|res[bwdqtoyz]|equ|times|istruc)\b">
+]>
+<!--
+    SPDX-License-Identifier: MIT
+
+    x86 assembly in NASM's syntax: https://www.nasm.us/docs.php
+    The first word of a statement is its instruction, whatever the mnemonic: no list of the instruction set.
+    Intel x86 (FASM) includes the Registers and Numbers contexts.
+-->
+<language name="Intel x86 (NASM)" section="Assembler" version="1" kateversion="5.79" priority="1"
+          extensions="*.asm;*.nasm" mimetype="text/x-nasm" license="MIT">
+  <highlighting>
+    <list name="Directives">
+      <item>section</item>
+      <item>segment</item>
+      <item>global</item>
+      <item>extern</item>
+      <item>common</item>
+      <item>static</item>
+      <item>required</item>
+      <item>bits</item>
+      <item>use16</item>
+      <item>use32</item>
+      <item>use64</item>
+      <item>default</item>
+      <item>absolute</item>
+      <item>org</item>
+      <item>align</item>
+      <item>alignb</item>
+      <item>cpu</item>
+      <item>float</item>
+      <item>struc</item>
+      <item>endstruc</item>
+      <item>istruc</item>
+      <item>at</item>
+      <item>iend</item>
+      <item>times</item>
+      <item>equ</item>
+      <item>incbin</item>
+      <item>db</item>
+      <item>dw</item>
+      <item>dd</item>
+      <item>dq</item>
+      <item>dt</item>
+      <item>do</item>
+      <item>dy</item>
+      <item>dz</item>
+      <item>resb</item>
+      <item>resw</item>
+      <item>resd</item>
+      <item>resq</item>
+      <item>rest</item>
+      <item>reso</item>
+      <item>resy</item>
+      <item>resz</item>
+    </list>
+    <list name="Sizes">
+      <item>byte</item>
+      <item>word</item>
+      <item>dword</item>
+      <item>qword</item>
+      <item>tword</item>
+      <item>oword</item>
+      <item>yword</item>
+      <item>zword</item>
+      <item>near</item>
+      <item>far</item>
+      <item>short</item>
+      <item>strict</item>
+      <item>rel</item>
+      <item>abs</item>
+      <item>seg</item>
+      <item>wrt</item>
+      <item>nosplit</item>
+    </list>
+
+    <contexts>
+      <!-- The start of a statement: labels, then the instruction or directive -->
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <DetectSpaces/>
+        <DetectChar attribute="Comment" context="Comment" char=";"/>
+        <RegExpr attribute="Preprocessor" context="Operands" String="%(?:i?macro|rmacro)\b" firstNonSpace="true" beginRegion="Macro"/>
+        <RegExpr attribute="Preprocessor" context="Operands" String="%endm(?:acro)?\b" firstNonSpace="true" endRegion="Macro"/>
+        <RegExpr attribute="Preprocessor" context="Operands" String="%if\w*" firstNonSpace="true" beginRegion="Condition"/>
+        <RegExpr attribute="Preprocessor" context="Operands" String="%endif\b" firstNonSpace="true" endRegion="Condition"/>
+        <RegExpr attribute="Preprocessor" context="Operands" String="%rep\b" firstNonSpace="true" beginRegion="Repeat"/>
+        <RegExpr attribute="Preprocessor" context="Operands" String="%endrep\b" firstNonSpace="true" endRegion="Repeat"/>
+        <RegExpr attribute="Preprocessor" context="Operands" String="%[A-Za-z]+" firstNonSpace="true"/>
+        <!-- A name without a colon before data or equ is a label too -->
+        <RegExpr attribute="Label" String="&label;(?::|(?=\s+&data;))" insensitive="true"/>
+        <AnyChar attribute="Symbol" String="[]"/>
+        <keyword attribute="Directive" context="Operands" String="Directives"/>
+        <RegExpr attribute="Instruction" context="Operands" String="[A-Za-z_][\w.]*"/>
+      </context>
+
+      <context name="Operands" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces/>
+        <DetectChar attribute="Comment" context="#pop!Comment" char=";"/>
+        <DetectChar attribute="String" context="Single Quoted String" char="'"/>
+        <DetectChar attribute="String" context="Double Quoted String" char="&quot;"/>
+        <DetectChar attribute="String" context="Back Quoted String" char="`"/>
+        <IncludeRules context="Registers"/>
+        <keyword attribute="Size" String="Sizes"/>
+        <keyword attribute="Directive" String="Directives"/>
+        <IncludeRules context="Numbers"/>
+        <!-- Macro parameters, context-local names and the current position: %1, %%label, %$name, $, $$ -->
+        <RegExpr attribute="Variable" String="%(?:%|\$+)?[\w.]+|%[+-]?[0-9]+|\$\$?(?![\w.])"/>
+        <RegExpr attribute="Normal Text" String="&label;"/>
+        <AnyChar attribute="Symbol" String="+-*/%&amp;|^~!&lt;&gt;=()[],:"/>
+      </context>
+
+      <context name="Registers" attribute="Normal Text" lineEndContext="#stay">
+        <RegExpr attribute="Register" insensitive="true"
+                 String="\b(?:[re]?(?:ax|bx|cx|dx|sp|bp|si|di|ip)|[abcd][hl]|(?:sp|bp|si|di)l|r(?:[89]|1[0-5])[bwdl]?|[c-gs]s|[cd]r(?:[0-9]|1[0-5])|st[0-7]?|mm[0-7]|[xyz]mm(?:[12]?[0-9]|3[01])|k[0-7]|bnd[0-3]|tmm[0-7])\b"/>
+      </context>
+
+      <!-- Underscores separate digits -->
+      <context name="Numbers" attribute="Normal Text" lineEndContext="#stay">
+        <RegExpr attribute="Base-N Integer" insensitive="true" String="\b(?:0[xh][0-9a-f_]+|[0-9][0-9a-f_]*h|0[by][01_]+|[01][01_]*[by]|0[oq][0-7_]+|[0-7][0-7_]*[oq])\b|\$[0-9][0-9a-f_]*\b"/>
+        <RegExpr attribute="Float" insensitive="true" String="\b[0-9][0-9_]*(?:\.[0-9_]*(?:e[+-]?[0-9]+)?|e[+-]?[0-9]+)(?![\w.])"/>
+        <RegExpr attribute="Decimal" insensitive="true" String="\b(?:0d)?[0-9][0-9_]*d?\b"/>
+      </context>
+
+      <!-- An unclosed string ends with its line, and so do the operands -->
+      <context name="Single Quoted String" attribute="String" lineEndContext="#pop#pop">
+        <DetectChar attribute="String" context="#pop" char="'"/>
+      </context>
+
+      <context name="Double Quoted String" attribute="String" lineEndContext="#pop#pop">
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+      </context>
+
+      <!-- Back quotes allow C escapes -->
+      <context name="Back Quoted String" attribute="String" lineEndContext="#pop#pop">
+        <DetectChar attribute="String" context="#pop" char="`"/>
+        <RegExpr attribute="Escape" String="\\(?:[0-7]{1,3}|x[0-9A-Fa-f]{1,2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|.)"/>
+      </context>
+
+      <context name="Comment" attribute="Comment" lineEndContext="#pop">
+        <DetectSpaces/>
+        <IncludeRules context="##Comments"/>
+      </context>
+    </contexts>
+
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal" spellChecking="false"/>
+      <itemData name="Instruction" defStyleNum="dsKeyword" spellChecking="false"/>
+      <itemData name="Directive" defStyleNum="dsPreprocessor" spellChecking="false"/>
+      <itemData name="Preprocessor" defStyleNum="dsPreprocessor" spellChecking="false"/>
+      <itemData name="Label" defStyleNum="dsFunction" spellChecking="false"/>
+      <itemData name="Register" defStyleNum="dsVariable" spellChecking="false"/>
+      <itemData name="Size" defStyleNum="dsDataType" spellChecking="false"/>
+      <itemData name="Variable" defStyleNum="dsVariable" spellChecking="false"/>
+      <itemData name="Decimal" defStyleNum="dsDecVal" spellChecking="false"/>
+      <itemData name="Base-N Integer" defStyleNum="dsBaseN" spellChecking="false"/>
+      <itemData name="Float" defStyleNum="dsFloat" spellChecking="false"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Escape" defStyleNum="dsSpecialChar" spellChecking="false"/>
+      <itemData name="Symbol" defStyleNum="dsOperator" spellChecking="false"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+    </itemDatas>
+  </highlighting>
+
+  <general>
+    <comments>
+      <comment name="singleLine" start=";"/>
+    </comments>
+    <keywords casesensitive="false" weakDeliminator=".?$@#~"/>
+  </general>
+</language>
+<!-- kate: replace-tabs on; tab-width 2; indent-width 2; -->

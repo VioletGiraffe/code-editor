@@ -1,0 +1,23 @@
+.\" An mdoc(7) page
+.Dd December 4, 2026
+.Dt DEMO 1
+.Os
+.Sh NAME
+.Nm demo
+.Nd exercise the mdoc macros
+.Sh SYNOPSIS
+.Nm
+.Op Fl hv
+.Op Fl o Ar file
+.Ar input No ...
+.Sh DESCRIPTION
+The
+.Nm
+utility reads
+.Pa /etc/demo.conf ,
+see
+.Xr demo.conf 5 .
+.Bl -tag -width Ds
+.It Fl v
+Verbose, with \fBescapes\fR.
+.El

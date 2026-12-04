@@ -1,0 +1,25 @@
+; flat assembler. TODO: an alert
+format PE64 console
+entry start
+include 'win64a.inc'
+
+macro print text {
+	local .skip
+	lea	rcx, [text]
+	call	[printf]
+}
+
+section '.data' data readable writeable
+msg	db	'it''s fine', 13, 10, 0
+value	dq	0FFh
+count	rd	4
+
+section '.text' code readable executable
+start:
+	sub	rsp, 8*5
+	mov	eax, $1F
+	mov	dword [count], 0x10
+	print	msg
+	invoke	ExitProcess, 0
+msg2	db	'unclosed
+	nop

@@ -26,6 +26,7 @@ static const std::pair<const char*, const char*> firstLinePatterns[]{
 	{ "#!*bash*", "Bash" },
 	{ "#!*perl*", "Perl" },
 	{ "#!*python*", "Python" },
+	{ "#!*[/ ]sed*", "sed" },
 	{ "#!groovy*", "Groovy" },
 	{ "<!doctype html*", "HTML" },
 	{ "<!doctype*", "XML" },

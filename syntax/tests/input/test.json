@@ -1,0 +1,11 @@
+{
+  "name": "example",
+  "version": 3,
+  "ratio": -0.25e+3,
+  "flags": [true, false, null],
+  "escaped \"key\"": "tab\there, é, slash \/ and a bad \q escape",
+  "nested": {"empty": {}, "list": [], "zero": 0},
+  "bad numbers": [01, 1., .5, +1, 0x10],
+  "unterminated": "runs to the line end
+  , trailing: garbage
+}

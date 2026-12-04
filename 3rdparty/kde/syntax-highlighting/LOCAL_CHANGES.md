@@ -26,8 +26,10 @@ refreshes everything here from a KDE checkout; its README has the procedure.
 ## The definitions
 
 - The set: KDE's `data/syntax`, plus the definitions KDE generates from others at build time (the PHP and Twig mixes,
-  DoxygenLua, XSLT, JSONC). The Jinja mixes are left out: KDE generates them with a Python generator that needs extra
-  packages.
+  DoxygenLua, XSLT, JSONC). Left out:
+  - the Jinja mixes: KDE generates them with a Python generator that needs extra packages;
+  - the definitions licensed under the GPL alone, such as JSON, Go and R. code-editor's own definitions, in `syntax/`,
+    replace the most used ones; `tools/syntax-definitions/README.md` describes both.
 - `data/syntax` holds them as KDE's build ships them: compressed by KDE's `katehighlightingindexer`, which also checks
   them and writes `data/index.katesyntax`, the index of their `<language>` elements that the repository reads instead of
   every definition.
@@ -37,6 +39,8 @@ refreshes everything here from a KDE checkout; its README has the procedure.
   - The readable definitions are in a KDE checkout. `tools/syntax-definitions` applies `local-syntax.patch` to them
     before compressing.
 - `data/syntax-data.qrc`: the index and the definitions, at the resource path the repository reads.
+- `local-syntax.patch`, applied to `latex.xml`: its code environments of left-out languages no longer include those
+  languages, and show their code unhighlighted.
 - `local-syntax.patch`, applied to `isocpp.xml`:
   - `const`, `static` and the other type modifiers take the Keyword style.
   - An identifier followed by `(` takes the Function style.

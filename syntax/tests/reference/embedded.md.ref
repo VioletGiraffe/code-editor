@@ -1,0 +1,15 @@
+<Header H1># Code blocks in the languages these definitions replace</Header H1><br/>
+<Normal Text></Normal Text><br/>
+<Fenced Code>```json</Fenced Code><br/>
+<Symbol>{</Symbol><Member Name>"key"</Member Name><Symbol>:</Symbol><Normal Text> </Normal Text><Symbol>[</Symbol><Integer>1</Integer><Symbol>,</Symbol><Normal Text> </Normal Text><Literal>true</Literal><Symbol>,</Symbol><Normal Text> </Normal Text><String>"text"</String><Symbol>]}</Symbol><br/>
+<Fenced Code>```</Fenced Code><br/>
+<Normal Text></Normal Text><br/>
+<Fenced Code>```go</Fenced Code><br/>
+<Keyword>func</Keyword><Normal Text> </Normal Text><Function>main</Function><Symbol>()</Symbol><Normal Text> </Normal Text><Symbol>{</Symbol><Normal Text> fmt</Normal Text><Symbol>.</Symbol><Function>Println</Function><Symbol>(</Symbol><String>"hi"</String><Symbol>)</Symbol><Normal Text> </Normal Text><Symbol>}</Symbol><br/>
+<Fenced Code>```</Fenced Code><br/>
+<Normal Text></Normal Text><br/>
+<Fenced Code>```r</Fenced Code><br/>
+<Normal Text>x </Normal Text><Symbol><-</Symbol><Normal Text> </Normal Text><Function>c</Function><Symbol>(</Symbol><Integer>1L</Integer><Symbol>,</Symbol><Normal Text> </Normal Text><Integer>2L</Integer><Symbol>)</Symbol><Normal Text> </Normal Text><Symbol>|></Symbol><Normal Text> </Normal Text><Function>sum</Function><Symbol>()</Symbol><br/>
+<Fenced Code>```</Fenced Code><br/>
+<Normal Text></Normal Text><br/>
+<Normal Text>After the blocks, </Normal Text><Emphasis Text>*emphasis*</Emphasis Text><Normal Text> is Markdown again.</Normal Text><br/>

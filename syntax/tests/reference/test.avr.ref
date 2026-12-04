@@ -1,0 +1,24 @@
+<Comment>; AVR assembly. </Comment><Alert Level 2>TODO</Alert Level 2><Comment>: an alert</Comment><br/>
+<Preprocessor>#include </Preprocessor><String>"m328Pdef.inc"</String><br/>
+<Directive>.def</Directive><Normal Text> temp </Normal Text><Symbol>=</Symbol><Normal Text> </Normal Text><Register>r16</Register><br/>
+<Directive>.equ</Directive><Normal Text> DELAY </Normal Text><Symbol>=</Symbol><Normal Text> </Normal Text><Base-N Integer>0x20</Base-N Integer><br/>
+<Directive>.macro</Directive><Normal Text> LDI16</Normal Text><br/>
+<Normal Text>	</Normal Text><Instruction>ldi</Instruction><Normal Text>	</Normal Text><Variable>@0</Variable><Symbol>,</Symbol><Normal Text> </Normal Text><Function>low</Function><Symbol>(</Symbol><Variable>@2</Variable><Symbol>)</Symbol><br/>
+<Normal Text>	</Normal Text><Instruction>ldi</Instruction><Normal Text>	</Normal Text><Variable>@1</Variable><Symbol>,</Symbol><Normal Text> </Normal Text><Function>high</Function><Symbol>(</Symbol><Variable>@2</Variable><Symbol>)</Symbol><br/>
+<Directive>.endmacro</Directive><br/>
+<Normal Text></Normal Text><br/>
+<Directive>.cseg</Directive><br/>
+<Directive>.org</Directive><Normal Text> </Normal Text><Base-N Integer>0x0000</Base-N Integer><br/>
+<Label>reset:</Label><br/>
+<Normal Text>	</Normal Text><Instruction>ldi</Instruction><Normal Text>	temp</Normal Text><Symbol>,</Symbol><Normal Text> </Normal Text><Base-N Integer>$FF</Base-N Integer><Normal Text>		</Normal Text><Comment>// all outputs</Comment><br/>
+<Normal Text>	</Normal Text><Instruction>out</Instruction><Normal Text>	DDRB</Normal Text><Symbol>,</Symbol><Normal Text> temp</Normal Text><br/>
+<Normal Text>	</Normal Text><Instruction>ldi</Instruction><Normal Text>	</Normal Text><Register>r17</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Base-N Integer>0b1010</Base-N Integer><br/>
+<Normal Text>	</Normal Text><Instruction>ld</Instruction><Normal Text>	</Normal Text><Register>r0</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Register>X</Register><Symbol>+</Symbol><br/>
+<Normal Text>	</Normal Text><Instruction>st</Instruction><Normal Text>	</Normal Text><Symbol>-</Symbol><Register>Y</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Register>r1</Register><br/>
+<Normal Text>	</Normal Text><Instruction>movw</Instruction><Normal Text>	</Normal Text><Register>ZL</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Register>r24</Register><br/>
+<Normal Text>	</Normal Text><Instruction>LDI16</Instruction><Normal Text>	</Normal Text><Register>r24</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Register>r25</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Decimal>1000</Decimal><br/>
+<Normal Text>	</Normal Text><Instruction>rjmp</Instruction><Normal Text>	reset</Normal Text><br/>
+<Comment>/* block comment */</Comment><br/>
+<Label>message:</Label><Normal Text> </Normal Text><Directive>.db</Directive><Normal Text> </Normal Text><String>"Hi"</String><Symbol>,</Symbol><Normal Text> </Normal Text><Char>'x'</Char><Symbol>,</Symbol><Normal Text> </Normal Text><Decimal>0</Decimal><br/>
+<Normal Text>	</Normal Text><Directive>.db</Directive><Normal Text> </Normal Text><String>"unclosed</String><br/>
+<Normal Text>	</Normal Text><Instruction>nop</Instruction><br/>

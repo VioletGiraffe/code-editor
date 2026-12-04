@@ -1,0 +1,24 @@
+; AVR assembly. TODO: an alert
+#include "m328Pdef.inc"
+.def temp = r16
+.equ DELAY = 0x20
+.macro LDI16
+	ldi	@0, low(@2)
+	ldi	@1, high(@2)
+.endmacro
+
+.cseg
+.org 0x0000
+reset:
+	ldi	temp, $FF		// all outputs
+	out	DDRB, temp
+	ldi	r17, 0b1010
+	ld	r0, X+
+	st	-Y, r1
+	movw	ZL, r24
+	LDI16	r24, r25, 1000
+	rjmp	reset
+/* block comment */
+message: .db "Hi", 'x', 0
+	.db "unclosed
+	nop

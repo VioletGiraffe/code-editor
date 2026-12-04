@@ -1,0 +1,9 @@
+<Builtin Macro>\documentclass</Builtin Macro><Normal Text>{</Normal Text><Environment>article</Environment><Normal Text>}</Normal Text><br/>
+<Builtin Macro>\usepackage</Builtin Macro><Normal Text>{</Normal Text><Environment>minted</Environment><Normal Text>}</Normal Text><br/>
+<Structure>\begin</Structure><Normal Text>{</Normal Text><Environment>document</Environment><Normal Text>}</Normal Text><br/>
+<Structure>\begin</Structure><Normal Text>{</Normal Text><Environment>minted</Environment><Normal Text>}{sed}</Normal Text><br/>
+<Regular Expression>/start/</Regular Expression><Symbol>,</Symbol><Regular Expression>/end/</Regular Expression><Normal Text> </Normal Text><Command>s/</Command><Regular Expression>foo</Regular Expression><Command>/</Command><Replacement>bar</Replacement><Command>/</Command><Flag>g</Flag><br/>
+<Last Line>$</Last Line><Command>d</Command><br/>
+<Structure>\end</Structure><Normal Text>{</Normal Text><Environment>minted</Environment><Normal Text>}</Normal Text><br/>
+<Normal Text>Text after the block.</Normal Text><br/>
+<Structure>\end</Structure><Normal Text>{</Normal Text><Environment>document</Environment><Normal Text>}</Normal Text><br/>

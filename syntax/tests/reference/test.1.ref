@@ -1,0 +1,22 @@
+<Comment>.\"</Comment><Comment> A man(7) page</Comment><br/>
+<Macro>.TH</Macro><Normal Text> DEMO 1 </Normal Text><String>"2026-12-04"</String><Normal Text> </Normal Text><String>"demo 1.0"</String><Normal Text> </Normal Text><String>"User Commands"</String><br/>
+<Macro>.SH</Macro><Heading> NAME</Heading><br/>
+<Normal Text>demo </Normal Text><Escape>\-</Escape><Normal Text> exercise the man macros</Normal Text><br/>
+<Macro>.SH</Macro><Heading> SYNOPSIS</Heading><br/>
+<Macro>.B</Macro><Bold> demo</Bold><br/>
+<Macro>.RI</Macro><Normal Text> [ </Normal Text><Italic>options</Italic><Normal Text> ] </Normal Text><Italic>" file"</Italic><Normal Text> ...</Normal Text><br/>
+<Macro>.SH</Macro><Heading> DESCRIPTION</Heading><br/>
+<Macro>.B</Macro><br/>
+<Bold>A bold next line.</Bold><br/>
+<Macro>.I</Macro><br/>
+<Request>.PP</Request><br/>
+<Normal Text>The font macro above applies to nothing: a control line follows it.</Normal Text><br/>
+<Macro>.BR</Macro><Normal Text> </Normal Text><Bold>ls</Bold><Normal Text> (1),</Normal Text><br/>
+<Macro>.IR</Macro><Normal Text> </Normal Text><Italic>file</Italic><Normal Text> .</Normal Text><br/>
+<Macro>.BI</Macro><Normal Text> </Normal Text><Bold>\-o</Bold><Normal Text> </Normal Text><Italic>" output"</Italic><br/>
+<Macro>.IB</Macro><Normal Text> </Normal Text><Italic>name</Italic><Normal Text> </Normal Text><Bold>.ext</Bold><br/>
+<Macro>.RB</Macro><Normal Text> [ </Normal Text><Bold>\-v</Bold><Normal Text> ]</Normal Text><br/>
+<Macro>.SS</Macro><Heading> Options</Heading><br/>
+<Request>.TP</Request><br/>
+<Macro>.B</Macro><Bold> </Bold><Escape>\-</Escape><Bold>v</Bold><br/>
+<Normal Text>Be verbose, see </Normal Text><Font>\fB</Font><Normal Text>demo</Normal Text><Font>\fR</Font><Normal Text>(1).</Normal Text><br/>

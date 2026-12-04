@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language>
+<!--
+    SPDX-License-Identifier: MIT
+
+    JSON with comments, as VS Code and the TypeScript compiler read it: JSON plus // and /* */ comments and trailing commas.
+    The files named here are JSONC whatever their extension: priority 1 puts them before JSON.
+-->
+<language name="JSONC" section="Markup" version="1" kateversion="5.79" priority="1"
+          extensions="*.jsonc;*.code-workspace;*.code-snippets;tsconfig.json;tsconfig.*.json;jsconfig.json;jsconfig.*.json;.eslintrc.json;.babelrc;.babelrc.json;devcontainer.json;.devcontainer.json;.jshintrc;.swcrc"
+          mimetype="application/jsonc"
+          license="MIT">
+  <highlighting>
+    <contexts>
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <Detect2Chars attribute="Comment" context="Line Comment" char="/" char1="/"/>
+        <Detect2Chars attribute="Comment" context="Block Comment" char="/" char1="*" beginRegion="Comment"/>
+        <IncludeRules context="Normal##JSON"/>
+      </context>
+
+      <context name="Line Comment" attribute="Comment" lineEndContext="#pop">
+        <DetectSpaces/>
+        <IncludeRules context="##Comments"/>
+      </context>
+
+      <context name="Block Comment" attribute="Comment" lineEndContext="#stay">
+        <DetectSpaces/>
+        <Detect2Chars attribute="Comment" context="#pop" char="*" char1="/" endRegion="Comment"/>
+        <IncludeRules context="##Comments"/>
+      </context>
+    </contexts>
+
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal" spellChecking="false"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+    </itemDatas>
+  </highlighting>
+
+  <general>
+    <comments>
+      <comment name="singleLine" start="//"/>
+      <comment name="multiLine" start="/*" end="*/" region="Comment"/>
+    </comments>
+    <keywords casesensitive="true"/>
+  </general>
+</language>
+<!-- kate: replace-tabs on; tab-width 2; indent-width 2; -->

@@ -1,0 +1,26 @@
+<Comment>#!/bin/sed -f</Comment><br/>
+<Comment># Comment line. </Comment><Alert Level 2>TODO</Alert Level 2><Comment>: an alert</Comment><br/>
+<Command>s/</Command><Regular Expression>foo</Regular Expression><Command>/</Command><Replacement>bar</Replacement><Command>/</Command><Flag>g</Flag><br/>
+<Command>s|</Command><Regular Expression>a</Regular Expression><Escape>\|</Escape><Regular Expression>b</Regular Expression><Command>|</Command><Replacement>[</Replacement><Escape>&</Escape><Replacement>]</Replacement><Escape>\1\n</Escape><Command>|</Command><Flag>2w</Flag><File Name> out.txt</File Name><br/>
+<Line Number>1</Line Number><Symbol>,</Symbol><Line Number>10</Line Number><Command>s/</Command><Regex Operator>^</Regex Operator><Escape>\(</Escape><Character Class>[[:alpha:]]</Character Class><Regex Operator>*</Regex Operator><Escape>\)</Escape><Regular Expression> </Regular Expression><Regex Operator>*$</Regex Operator><Command>/</Command><Escape>\U\1\E</Escape><Command>/</Command><Symbol>;</Symbol><Normal Text> </Normal Text><Line Number>3</Line Number><Command>d</Command><br/>
+<Regular Expression>/start/</Regular Expression><Symbol>,</Symbol><Regular Expression>/end/</Regular Expression><Symbol>{</Symbol><br/>
+<Normal Text>  </Normal Text><Regular Expression>/</Regular Expression><Regex Operator>^</Regex Operator><Regular Expression>#/</Regular Expression><Symbol>!</Symbol><Command>p</Command><br/>
+<Normal Text>  </Normal Text><Command>y/</Command><String>abc</String><Command>/</Command><String>xyz</String><Command>/</Command><br/>
+<Symbol>}</Symbol><br/>
+<Last Line>$</Last Line><Symbol>!</Symbol><Command>N</Command><br/>
+<Regular Expression>\%path/to%</Regular Expression><Flag>I</Flag><Symbol>,</Symbol><Line Number>+3</Line Number><Normal Text> </Normal Text><Command>b</Command><Label> label</Label><br/>
+<Command>:</Command><Label>label</Label><br/>
+<Line Number>2~3</Line Number><Normal Text> </Normal Text><Symbol>{</Symbol><Normal Text> </Normal Text><Command>=</Command><Symbol>;</Symbol><Normal Text> </Normal Text><Command>l</Command><Normal Text> </Normal Text><Line Number>40</Line Number><Symbol>;</Symbol><Normal Text> </Normal Text><Command>q</Command><Normal Text> </Normal Text><Line Number>5</Line Number><Normal Text> </Normal Text><Symbol>}</Symbol><br/>
+<Regular Expression>/x/</Regular Expression><Command>a</Command><Escape>\</Escape><br/>
+<Text>appended text</Text><Escape>\</Escape><br/>
+<Text>on two lines</Text><br/>
+<Command>i</Command><Text> inserted text (GNU one-liner)</Text><br/>
+<Command>c</Command><Escape>\</Escape><br/>
+<Text>changed</Text><br/>
+<Command>r</Command><File Name> input.txt</File Name><br/>
+<Command>w</Command><File Name> output.txt</File Name><br/>
+<Command>e</Command><Text> echo hi</Text><br/>
+<Command>s/</Command><Regular Expression>x</Regular Expression><Command>/</Command><Replacement>y</Replacement><Command>/</Command><Normal Text> </Normal Text><Symbol>;</Symbol><Normal Text> </Normal Text><Command>t</Command><Label> again</Label><br/>
+<Command>:</Command><Label>again</Label><br/>
+<Command>z</Command><Symbol>;</Symbol><Command>F</Command><Symbol>;</Symbol><Command>x</Command><Symbol>;</Symbol><Command>G</Command><Symbol>;</Symbol><Command>H</Command><Symbol>;</Symbol><Command>h</Command><Symbol>;</Symbol><Command>g</Command><Symbol>;</Symbol><Command>D</Command><Symbol>;</Symbol><Command>P</Command><br/>
+<Error>k bad command</Error><br/>

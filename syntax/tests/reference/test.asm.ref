@@ -1,0 +1,39 @@
+<Comment>; NASM. </Comment><Alert Level 2>TODO</Alert Level 2><Comment>: an alert</Comment><br/>
+<Preprocessor>%include</Preprocessor><Normal Text> </Normal Text><String>"macros.inc"</String><br/>
+<Preprocessor>%define</Preprocessor><Normal Text> COUNT </Normal Text><Decimal>10</Decimal><br/>
+<Preprocessor>%macro</Preprocessor><Normal Text> PRINT </Normal Text><Decimal>2</Decimal><br/>
+<Normal Text>	</Normal Text><Instruction>mov</Instruction><Normal Text>	</Normal Text><Register>rsi</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Variable>%1</Variable><br/>
+<Normal Text>	</Normal Text><Instruction>mov</Instruction><Normal Text>	</Normal Text><Register>rdx</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Variable>%2</Variable><br/>
+<Label>%%skip:</Label><br/>
+<Preprocessor>%endmacro</Preprocessor><br/>
+<Preprocessor>%ifdef</Preprocessor><Normal Text> DEBUG</Normal Text><br/>
+<Normal Text>	</Normal Text><Preprocessor>%warning</Preprocessor><Normal Text> </Normal Text><String>"debug build"</String><br/>
+<Preprocessor>%endif</Preprocessor><br/>
+<Normal Text></Normal Text><br/>
+<Symbol>[</Symbol><Directive>bits</Directive><Normal Text> </Normal Text><Decimal>64</Decimal><Symbol>]</Symbol><br/>
+<Directive>default</Directive><Normal Text> </Normal Text><Size>rel</Size><br/>
+<Directive>section</Directive><Normal Text> .data</Normal Text><br/>
+<Label>msg</Label><Normal Text>	</Normal Text><Directive>db</Directive><Normal Text>	</Normal Text><String>"Hello"</String><Symbol>,</Symbol><Normal Text> </Normal Text><Decimal>10</Decimal><Symbol>,</Symbol><Normal Text> </Normal Text><Decimal>0</Decimal><br/>
+<Label>len</Label><Normal Text>	</Normal Text><Directive>equ</Directive><Normal Text>	</Normal Text><Variable>$</Variable><Normal Text> </Normal Text><Symbol>-</Symbol><Normal Text> msg</Normal Text><br/>
+<Label>buf</Label><Normal Text>	</Normal Text><Directive>resb</Directive><Normal Text>	</Normal Text><Decimal>64</Decimal><br/>
+<Label>quoted</Label><Normal Text>	</Normal Text><Directive>db</Directive><Normal Text>	</Normal Text><String>'single'</String><Symbol>,</Symbol><Normal Text> </Normal Text><String>`back</String><Escape>\t</Escape><String>quoted</String><Escape>\n</Escape><String>`</String><br/>
+<Normal Text></Normal Text><br/>
+<Directive>section</Directive><Normal Text> .text</Normal Text><br/>
+<Directive>global</Directive><Normal Text> _start</Normal Text><br/>
+<Label>_start:</Label><br/>
+<Normal Text>	</Normal Text><Instruction>mov</Instruction><Normal Text>	</Normal Text><Register>eax</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Base-N Integer>0x1F</Base-N Integer><br/>
+<Normal Text>	</Normal Text><Instruction>mov</Instruction><Normal Text>	</Normal Text><Register>ebx</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Base-N Integer>1Fh</Base-N Integer><br/>
+<Normal Text>	</Normal Text><Instruction>mov</Instruction><Normal Text>	</Normal Text><Register>ecx</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Base-N Integer>0b1010</Base-N Integer><br/>
+<Normal Text>	</Normal Text><Instruction>mov</Instruction><Normal Text>	</Normal Text><Register>edx</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Base-N Integer>1010b</Base-N Integer><br/>
+<Normal Text>	</Normal Text><Instruction>mov</Instruction><Normal Text>	</Normal Text><Register>r8d</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Base-N Integer>0o17</Base-N Integer><br/>
+<Normal Text>	</Normal Text><Instruction>mov</Instruction><Normal Text>	</Normal Text><Register>r9w</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Base-N Integer>17q</Base-N Integer><br/>
+<Normal Text>	</Normal Text><Instruction>mov</Instruction><Normal Text>	</Normal Text><Register>al</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Base-N Integer>$0F</Base-N Integer><br/>
+<Normal Text>	</Normal Text><Instruction>movss</Instruction><Normal Text>	</Normal Text><Register>xmm0</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Symbol>[</Symbol><Size>rel</Size><Normal Text> float_value</Normal Text><Symbol>]</Symbol><br/>
+<Normal Text>	</Normal Text><Instruction>vaddps</Instruction><Normal Text>	</Normal Text><Register>ymm1</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Register>ymm2</Register><Symbol>,</Symbol><Normal Text> </Normal Text><Register>zmm31</Register><br/>
+<Normal Text>	</Normal Text><Instruction>mov</Instruction><Normal Text>	</Normal Text><Size>qword</Size><Normal Text> </Normal Text><Symbol>[</Symbol><Register>rsp</Register><Normal Text> </Normal Text><Symbol>+</Symbol><Normal Text> </Normal Text><Decimal>8</Decimal><Symbol>],</Symbol><Normal Text> </Normal Text><Register>r15</Register><br/>
+<Normal Text>	</Normal Text><Instruction>jmp</Instruction><Normal Text>	</Normal Text><Size>short</Size><Normal Text> .local</Normal Text><br/>
+<Label>.local:</Label><Normal Text>	</Normal Text><Directive>times</Directive><Normal Text> </Normal Text><Decimal>4</Decimal><Normal Text> nop</Normal Text><br/>
+<Normal Text>	</Normal Text><Instruction>ret</Instruction><br/>
+<Label>float_value</Label><Normal Text>	</Normal Text><Directive>dd</Directive><Normal Text>	</Normal Text><Float>1.5e3</Float><br/>
+<Label>bad</Label><Normal Text>	</Normal Text><Directive>db</Directive><Normal Text>	</Normal Text><String>"unclosed</String><br/>
+<Normal Text>	</Normal Text><Instruction>nop</Instruction><br/>

@@ -1,0 +1,23 @@
+<Comment>.\"</Comment><Comment> An mdoc(7) page</Comment><br/>
+<Macro>.Dd</Macro><Normal Text> December 4, 2026</Normal Text><br/>
+<Macro>.Dt</Macro><Normal Text> DEMO 1</Normal Text><br/>
+<Macro>.Os</Macro><br/>
+<Macro>.Sh</Macro><Heading> NAME</Heading><br/>
+<Macro>.Nm</Macro><Normal Text> demo</Normal Text><br/>
+<Macro>.Nd</Macro><Normal Text> exercise the mdoc macros</Normal Text><br/>
+<Macro>.Sh</Macro><Heading> SYNOPSIS</Heading><br/>
+<Macro>.Nm</Macro><br/>
+<Macro>.Op</Macro><Normal Text> </Normal Text><Macro>Fl</Macro><Normal Text> hv</Normal Text><br/>
+<Macro>.Op</Macro><Normal Text> </Normal Text><Macro>Fl</Macro><Normal Text> o </Normal Text><Macro>Ar</Macro><Normal Text> file</Normal Text><br/>
+<Macro>.Ar</Macro><Normal Text> input </Normal Text><Macro>No</Macro><Normal Text> ...</Normal Text><br/>
+<Macro>.Sh</Macro><Heading> DESCRIPTION</Heading><br/>
+<Normal Text>The</Normal Text><br/>
+<Macro>.Nm</Macro><br/>
+<Normal Text>utility reads</Normal Text><br/>
+<Macro>.Pa</Macro><Normal Text> /etc/demo.conf ,</Normal Text><br/>
+<Normal Text>see</Normal Text><br/>
+<Macro>.Xr</Macro><Normal Text> demo.conf 5 .</Normal Text><br/>
+<Macro>.Bl</Macro><Normal Text> -tag -width Ds</Normal Text><br/>
+<Macro>.It</Macro><Normal Text> </Normal Text><Macro>Fl</Macro><Normal Text> v</Normal Text><br/>
+<Normal Text>Verbose, with </Normal Text><Font>\fB</Font><Normal Text>escapes</Normal Text><Font>\fR</Font><Normal Text>.</Normal Text><br/>
+<Macro>.El</Macro><br/>

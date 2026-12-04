@@ -1,0 +1,22 @@
+<Comment>.\" A comment line. </Comment><Alert Level 2>TODO</Alert Level 2><Comment>: an alert</Comment><br/>
+<Request>.ds</Request><Normal Text> Ve 1.0</Normal Text><br/>
+<Request>.nr</Request><Normal Text> PS 11</Normal Text><br/>
+<Request>.de</Request><Normal Text> </Normal Text><Macro Name>Hd</Macro Name><br/>
+<Request>.  ft</Request><Normal Text> B</Normal Text><br/>
+<Escape>\\</Escape><Normal Text>$1</Normal Text><br/>
+<Request>.  ft</Request><br/>
+<Request>..</Request><br/>
+<Request>.ig</Request><br/>
+<Comment>Ignored text, up to the dot-dot line.</Comment><br/>
+<Request>..</Request><br/>
+<Request>.sp</Request><Normal Text> 2v</Normal Text><br/>
+<Request>.ti</Request><Normal Text> +0.5i</Normal Text><br/>
+<Normal Text>Text with </Normal Text><Font>\fB</Font><Normal Text>bold</Normal Text><Font>\fP</Font><Normal Text>, </Normal Text><Font>\f(CW</Font><Normal Text>constant width</Normal Text><Font>\fR</Font><Normal Text> and </Normal Text><Font>\f[I]</Font><Normal Text>italic</Normal Text><Font>\f[]</Font><Normal Text> fonts,</Normal Text><br/>
+<Normal Text>a size </Normal Text><Font>\s+2</Font><Normal Text>bigger</Normal Text><Font>\s0</Font><Normal Text>, a string </Normal Text><Interpolation>\*(Ve</Interpolation><Normal Text>, a register </Normal Text><Interpolation>\n[PS]</Interpolation><Normal Text>, </Normal Text><Special Character>\(em</Special Character><Normal Text> dashes,</Normal Text><br/>
+<Normal Text>a glyph </Normal Text><Special Character>\[bu]</Special Character><Normal Text> and </Normal Text><Special Character>\C'rq'</Special Character><Normal Text>, a motion </Normal Text><Escape>\h'1i'</Escape><Normal Text>, a width </Normal Text><Escape>\w'text'</Escape><br/>
+<Normal Text>and an escaped backslash </Normal Text><Escape>\e</Escape><Normal Text>. </Normal Text><Comment>\" trailing comment</Comment><br/>
+<Request>.tm</Request><Normal Text> </Normal Text><String>"quoted </String><Escape>""</Escape><String>argument</String><Escape>""</Escape><String> with </String><Font>\fI</Font><String>escape</String><Font>\fP</Font><String>"</String><br/>
+<Request>'br</Request><br/>
+<Request>.</Request><br/>
+<Request>.tm</Request><Normal Text> </Normal Text><String>"unclosed quote</String><br/>
+<Request>.sp</Request><br/>

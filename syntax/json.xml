@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language>
+<!--
+    SPDX-License-Identifier: MIT
+
+    JSON, RFC 8259: https://www.rfc-editor.org/rfc/rfc8259
+    Also one JSON text per line (JSON Lines, NDJSON).
+    JSONC includes the Normal context.
+-->
+<language name="JSON" section="Markup" version="1" kateversion="5.79"
+          extensions="*.json;*.jsonl;*.ndjson;*.geojson;*.topojson;*.webmanifest;*.har;*.ipynb;*.sarif;composer.lock;flake.lock"
+          mimetype="application/json;application/x-ndjson;application/geo+json;application/manifest+json"
+          license="MIT">
+  <highlighting>
+    <list name="Literals">
+      <item>true</item>
+      <item>false</item>
+      <item>null</item>
+    </list>
+
+    <contexts>
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <DetectSpaces/>
+        <!-- A string followed by a colon is an object member's name -->
+        <RegExpr attribute="Member Name" context="Member Name" String="&quot;(?=(?:[^&quot;\\]|\\.)*&quot;\s*:)"/>
+        <DetectChar attribute="String" context="String" char="&quot;"/>
+        <DetectChar attribute="Symbol" char="{" beginRegion="Object"/>
+        <DetectChar attribute="Symbol" char="}" endRegion="Object"/>
+        <DetectChar attribute="Symbol" char="[" beginRegion="Array"/>
+        <DetectChar attribute="Symbol" char="]" endRegion="Array"/>
+        <AnyChar attribute="Symbol" String=":,"/>
+        <keyword attribute="Literal" String="Literals"/>
+        <RegExpr attribute="Float" String="-?(?:0|[1-9][0-9]*)(?:\.[0-9]+(?:[eE][+-]?[0-9]+)?|[eE][+-]?[0-9]+)(?![\w.])"/>
+        <RegExpr attribute="Integer" String="-?(?:0|[1-9][0-9]*)(?![\w.])"/>
+        <RegExpr attribute="Error" String="[^\s&quot;{}\[\]:,]+"/>
+      </context>
+
+      <!-- Strings never span lines: a line break ends an unterminated one -->
+      <context name="Member Name" attribute="Member Name" lineEndContext="#pop">
+        <DetectChar attribute="Member Name" context="#pop" char="&quot;"/>
+        <IncludeRules context="Escapes"/>
+      </context>
+
+      <context name="String" attribute="String" lineEndContext="#pop">
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+        <IncludeRules context="Escapes"/>
+      </context>
+
+      <context name="Escapes" attribute="String" lineEndContext="#pop">
+        <RegExpr attribute="Escape" String="\\(?:[&quot;\\/bfnrt]|u[0-9A-Fa-f]{4})"/>
+        <!-- An invalid escape, or a control character, which must be escaped -->
+        <RegExpr attribute="Error" String="\\.?|[\x00-\x1F]"/>
+      </context>
+    </contexts>
+
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal" spellChecking="false"/>
+      <itemData name="Member Name" defStyleNum="dsDataType" spellChecking="false"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Escape" defStyleNum="dsSpecialChar" spellChecking="false"/>
+      <itemData name="Literal" defStyleNum="dsKeyword" spellChecking="false"/>
+      <itemData name="Integer" defStyleNum="dsDecVal" spellChecking="false"/>
+      <itemData name="Float" defStyleNum="dsFloat" spellChecking="false"/>
+      <itemData name="Symbol" defStyleNum="dsOperator" spellChecking="false"/>
+      <itemData name="Error" defStyleNum="dsError" spellChecking="false"/>
+    </itemDatas>
+  </highlighting>
+
+  <general>
+    <keywords casesensitive="true"/>
+  </general>
+</language>
+<!-- kate: replace-tabs on; tab-width 2; indent-width 2; -->

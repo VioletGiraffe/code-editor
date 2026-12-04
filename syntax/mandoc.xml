@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language [
+  <!ENTITY control "^[.'][ \t]*">
+  <!ENTITY end "(?=\s|$)">
+  <!ENTITY word "(?:&quot;(?:[^&quot;]|&quot;&quot;)*&quot;?|(?:\\.|[^\s\\])+)">
+]>
+<!--
+    SPDX-License-Identifier: MIT
+
+    Manual pages: roff with the man macros (man(7)) or the mdoc macros (mdoc(7)).
+    Everything else is Roff's.
+-->
+<language name="Troff Mandoc" section="Markup" version="1" kateversion="5.79"
+          extensions="*.man;*.mdoc;*.1;*.2;*.3;*.4;*.5;*.6;*.7;*.8;*.9;*.1p;*.3p;*.3pm;*.1x;*.n;*.l"
+          mimetype="application/x-troff-man;text/x-troff-man;text/x-troff-mdoc" license="MIT">
+  <highlighting>
+    <!-- The mdoc macros: a line's arguments call those of them that are callable -->
+    <list name="mdoc Macros">
+      <item>Ac</item> <item>Ad</item> <item>An</item> <item>Ao</item> <item>Ap</item> <item>Aq</item> <item>Ar</item> <item>At</item>
+      <item>Bc</item> <item>Bd</item> <item>Bf</item> <item>Bk</item> <item>Bl</item> <item>Bo</item> <item>Bq</item> <item>Brc</item>
+      <item>Bro</item> <item>Brq</item> <item>Bsx</item> <item>Bt</item> <item>Bx</item> <item>Cd</item> <item>Cm</item> <item>D1</item>
+      <item>Db</item> <item>Dc</item> <item>Dd</item> <item>Dl</item> <item>Do</item> <item>Dq</item> <item>Dt</item> <item>Dv</item>
+      <item>Dx</item> <item>Ec</item> <item>Ed</item> <item>Ef</item> <item>Ek</item> <item>El</item> <item>Em</item> <item>En</item>
+      <item>Eo</item> <item>Er</item> <item>Es</item> <item>Ev</item> <item>Ex</item> <item>Fa</item> <item>Fc</item> <item>Fd</item>
+      <item>Fl</item> <item>Fn</item> <item>Fo</item> <item>Fr</item> <item>Ft</item> <item>Fx</item> <item>Hf</item> <item>Ic</item>
+      <item>In</item> <item>It</item> <item>Lb</item> <item>Li</item> <item>Lk</item> <item>Lp</item> <item>Ms</item> <item>Mt</item>
+      <item>Nd</item> <item>Nm</item> <item>No</item> <item>Ns</item> <item>Nx</item> <item>Oc</item> <item>Oo</item> <item>Op</item>
+      <item>Os</item> <item>Ot</item> <item>Ox</item> <item>Pa</item> <item>Pc</item> <item>Pf</item> <item>Po</item> <item>Pp</item>
+      <item>Pq</item> <item>Qc</item> <item>Ql</item> <item>Qo</item> <item>Qq</item> <item>Re</item> <item>Rs</item> <item>Rv</item>
+      <item>Sc</item> <item>Sh</item> <item>Sm</item> <item>So</item> <item>Sq</item> <item>Ss</item> <item>St</item> <item>Sx</item>
+      <item>Sy</item> <item>Ta</item> <item>Tg</item> <item>Tn</item> <item>Ud</item> <item>Ux</item> <item>Va</item> <item>Vt</item>
+      <item>Xc</item> <item>Xo</item> <item>Xr</item>
+    </list>
+
+    <contexts>
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <RegExpr attribute="Comment" context="Comment##Roff" String="&control;\\[&quot;#]" column="0"/>
+        <!-- Section headings: .SH and .SS of man, .Sh and .Ss of mdoc -->
+        <RegExpr attribute="Macro" context="Heading" String="&control;S[HhSs]&end;" column="0"/>
+        <RegExpr attribute="Macro" context="Title" String="&control;(?:TH|Dt|Dd|Os)&end;" column="0"/>
+        <!-- man fonts: the arguments, or with none the next line -->
+        <RegExpr attribute="Macro" context="Bold Line" String="&control;(?:B|SB)[ \t]*$" column="0"/>
+        <RegExpr attribute="Macro" context="Italic Line" String="&control;I[ \t]*$" column="0"/>
+        <RegExpr attribute="Macro" context="Bold" String="&control;(?:B|SB)&end;" column="0"/>
+        <RegExpr attribute="Macro" context="Italic" String="&control;I&end;" column="0"/>
+        <!-- man alternating fonts: .BR name (1) sets "name" bold and "(1)" roman -->
+        <RegExpr attribute="Macro" context="Bold, Roman" String="&control;BR&end;" column="0"/>
+        <RegExpr attribute="Macro" context="Bold, Italic" String="&control;BI&end;" column="0"/>
+        <RegExpr attribute="Macro" context="Italic, Roman" String="&control;IR&end;" column="0"/>
+        <RegExpr attribute="Macro" context="Italic, Bold" String="&control;IB&end;" column="0"/>
+        <RegExpr attribute="Macro" context="Roman, Bold" String="&control;RB&end;" column="0"/>
+        <RegExpr attribute="Macro" context="Roman, Italic" String="&control;RI&end;" column="0"/>
+        <!-- mdoc macro lines: a capital and lower-case letters, or %A, D1, Dl -->
+        <RegExpr attribute="Macro" context="mdoc Arguments" String="&control;(?:[A-Z][a-z]{1,2}|%[A-Z]|D1|Dl)&end;" column="0"/>
+        <IncludeRules context="Normal##Roff"/>
+      </context>
+
+      <context name="Heading" attribute="Heading" lineEndContext="#pop">
+        <IncludeRules context="Escapes##Roff"/>
+      </context>
+
+      <context name="Title" attribute="Normal Text" lineEndContext="#pop">
+        <IncludeRules context="Arguments##Roff"/>
+      </context>
+
+      <context name="mdoc Arguments" attribute="Normal Text" lineEndContext="#pop">
+        <keyword attribute="Macro" String="mdoc Macros"/>
+        <IncludeRules context="Arguments##Roff"/>
+      </context>
+
+      <context name="Bold" attribute="Bold" lineEndContext="#pop">
+        <IncludeRules context="Escapes##Roff"/>
+      </context>
+
+      <context name="Italic" attribute="Italic" lineEndContext="#pop">
+        <IncludeRules context="Escapes##Roff"/>
+      </context>
+
+      <!-- A font macro without arguments applies to the next line, unless that line is a control line -->
+      <context name="Bold Line" attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#pop!Bold">
+        <AnyChar context="#pop" String=".'" column="0" lookAhead="true"/>
+      </context>
+
+      <context name="Italic Line" attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#pop!Italic">
+        <AnyChar context="#pop" String=".'" column="0" lookAhead="true"/>
+      </context>
+
+      <!-- Each argument alternates between the two fonts -->
+      <context name="Bold, Roman" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces/>
+        <RegExpr attribute="Bold" context="#pop!Roman, Bold" String="&word;"/>
+      </context>
+
+      <context name="Bold, Italic" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces/>
+        <RegExpr attribute="Bold" context="#pop!Italic, Bold" String="&word;"/>
+      </context>
+
+      <context name="Italic, Roman" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces/>
+        <RegExpr attribute="Italic" context="#pop!Roman, Italic" String="&word;"/>
+      </context>
+
+      <context name="Italic, Bold" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces/>
+        <RegExpr attribute="Italic" context="#pop!Bold, Italic" String="&word;"/>
+      </context>
+
+      <context name="Roman, Bold" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces/>
+        <RegExpr attribute="Normal Text" context="#pop!Bold, Roman" String="&word;"/>
+      </context>
+
+      <context name="Roman, Italic" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces/>
+        <RegExpr attribute="Normal Text" context="#pop!Italic, Roman" String="&word;"/>
+      </context>
+    </contexts>
+
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal"/>
+      <itemData name="Macro" defStyleNum="dsKeyword" spellChecking="false"/>
+      <itemData name="Heading" defStyleNum="dsFunction" bold="true"/>
+      <itemData name="Bold" defStyleNum="dsNormal" bold="true"/>
+      <itemData name="Italic" defStyleNum="dsNormal" italic="true"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+    </itemDatas>
+  </highlighting>
+
+  <general>
+    <comments>
+      <comment name="singleLine" start=".\&quot;"/>
+    </comments>
+    <keywords casesensitive="true"/>
+  </general>
+</language>
+<!-- kate: replace-tabs on; tab-width 2; indent-width 2; -->

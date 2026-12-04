@@ -1,0 +1,9 @@
+<Comment>// tsconfig.json is JSONC whatever its extension says</Comment><br/>
+<Symbol>{</Symbol><br/>
+<Normal Text>  </Normal Text><Comment>/* Block comment</Comment><br/>
+<Comment>     on two lines. </Comment><Alert Level 2>TODO</Alert Level 2><Comment>: check the alert */</Comment><br/>
+<Normal Text>  </Normal Text><Member Name>"compilerOptions"</Member Name><Symbol>:</Symbol><Normal Text> </Normal Text><Symbol>{</Symbol><br/>
+<Normal Text>    </Normal Text><Member Name>"target"</Member Name><Symbol>:</Symbol><Normal Text> </Normal Text><String>"es2022"</String><Symbol>,</Symbol><Normal Text> </Normal Text><Comment>// trailing comment</Comment><br/>
+<Normal Text>    </Normal Text><Member Name>"strict"</Member Name><Symbol>:</Symbol><Normal Text> </Normal Text><Literal>true</Literal><Symbol>,</Symbol><br/>
+<Normal Text>  </Normal Text><Symbol>},</Symbol><br/>
+<Symbol>}</Symbol><br/>

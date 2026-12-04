@@ -1,0 +1,9 @@
+\documentclass{article}
+\usepackage{minted}
+\begin{document}
+\begin{minted}{sed}
+/start/,/end/ s/foo/bar/g
+$d
+\end{minted}
+Text after the block.
+\end{document}
